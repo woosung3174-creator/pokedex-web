@@ -1,0 +1,2254 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>포켓몬 카드 도감</title>
+<style>
+/* =====================================================================
+   own-look.md — 이 페이지의 물성·색상 고민 (CSS 최상단)
+
+   ① 이 페이지가 될 수 있었던 것 (서로 다른 물성과 색):
+      - 종이 도감(백과사전): 크림빛 재생지 + 검은 잉크, 책등이 접히는 종이.
+      - 캡슐 토이 자판기: 번쩍이는 빨강 플라스틱 창 안 형형색색 캡슐과 동전 투입구.
+      - 클래식 포켓몬 도감(Pokédex): 빨간 ABS 껍데기(#D92323) + 파란 렌즈 LED + 삼색 상태등,
+        안쪽은 어두운 슬레이트/네이비 액정(#0F172A / #131C2E).
+
+   ② 고른 것: 클래식 포켓몬 도감(Pokédex).
+      사용자가 '포켓몬 도감'을 앱의 이름이자 모티브로 직접 요청했다. 카드 시세(도감 항목),
+      자판기 레이더(위치 추적), 팩까기·수집(도감 등록) 세 가지를 한 몸에 담는 '도감'이므로
+      종이나 자판기로 대신할 수 없다.
+
+   ③ 바탕색과 놓임: 바탕은 도감 껍데기의 빨강(#D92323). 안쪽은 어두운 슬레이트/네이비
+      액정(#0F172A, #131C2E)이고, 모든 내용은 그 액정 위에 도감 슬롯·계기판처럼 놓인다.
+      제목은 레트로 픽셀(Galmuri11), 숫자·영수증은 JetBrains Mono, 본문은 Pretendard.
+   ===================================================================== */
+:root{
+  --red:#D92323; --red-deep:#8f1212; --red-hi:#ff5147; --red-lo:#a31515;
+  --lcd:#0F172A; --lcd2:#131C2E; --lcd3:#1b2740; --line:#293a58; --line2:#3a4e73;
+  --ink:#eef3fc; --muted:#a7b6d4; --dim:#7d8fb3;
+  --cyan:#38bdf8; --lime:#a3e635; --amber:#fbbf24; --pink:#fb7185; --violet:#c4b5fd;
+  --tab-h:52px; --ad-h:50px; --gap:6px;
+  --safe: env(safe-area-inset-bottom, 0px);
+  --dock-space: calc(var(--tab-h) + var(--ad-h) + 74px + var(--safe));
+}
+@media (min-width:760px){
+  :root{ --ad-h:90px; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100vh; overflow-x:hidden;
+  font-family:Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(120% 70% at 50% -10%, #ff6a5f 0%, rgba(255,106,95,0) 55%),
+    linear-gradient(180deg, #d92323 0%, #b81818 48%, #8d1111 100%);
+  background-attachment:fixed;
+  line-height:1.45;
+}
+button, input, select{font:inherit; color:inherit}
+button{cursor:pointer}
+a{color:var(--cyan)}
+img{max-width:100%; display:block}
+h1,h2,h3,h4,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------------- 도감 껍데기 ---------------- */
+.pokedex{
+  width:100%; max-width:1180px; margin:0 auto;
+  padding:10px 10px 0;
+}
+.shell{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 18%),
+    linear-gradient(165deg, #e02a2a 0%, var(--red) 40%, #b31616 100%);
+  border:2px solid #7a0f0f;
+  border-radius:26px 26px 14px 14px;
+  box-shadow: 0 18px 40px rgba(40,0,0,.45), inset 0 2px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.25);
+  padding:12px 12px 14px;
+}
+.dex-head{
+  display:flex; align-items:center; gap:10px; min-width:0; padding:4px 4px 10px;
+}
+.lens{
+  flex:0 0 auto; width:58px; height:58px; border-radius:50%;
+  background: radial-gradient(circle at 34% 30%, #d8f3ff 0 8%, #66c8ff 14%, #1e8fe6 44%, #0a4c9b 72%, #062a5e 100%);
+  border:4px solid #f3f6fb;
+  box-shadow: 0 0 0 3px #3a1010, inset 0 -4px 8px rgba(0,0,0,.45), 0 0 18px rgba(56,189,248,.55);
+  position:relative;
+}
+.lens::before, .lens::after{
+  content:""; position:absolute; border-radius:50%; background:#f6fbff;
+}
+.lens::before{width:12px; height:12px; top:8px; left:12px; opacity:.9}
+.lens::after{width:5px; height:5px; top:24px; left:8px; opacity:.7}
+.lights{display:flex; gap:6px; margin-left:auto; flex:0 0 auto}
+.light{width:12px; height:12px; border-radius:50%; border:2px solid rgba(0,0,0,.35); box-shadow: inset 0 1px 2px rgba(255,255,255,.6)}
+.light.r{background:#ff5d5d} .light.y{background:#ffd23e} .light.g{background:#5ff08a}
+.title-box{min-width:0; flex:1 1 auto; text-align:left}
+.kicker{font-family:Galmuri11, Pretendard, sans-serif; font-size:11px; letter-spacing:.14em; color:#ffe1de; opacity:.95}
+.title-box h1{
+  font-family:Galmuri11, Pretendard, sans-serif; font-weight:700; line-height:1.15;
+  font-size:clamp(20px, 5.6vw, 30px); color:#fff; text-shadow: 0 2px 0 rgba(0,0,0,.35);
+  letter-spacing:-.01em;
+}
+.date-chip{
+  flex:0 0 auto; font-family:JetBrains Mono, Pretendard, monospace; font-size:11px; color:#ffe8e5;
+  background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.22); padding:4px 7px; border-radius:8px;
+  white-space:nowrap;
+}
+
+/* ---------------- 액정 화면 ---------------- */
+.lcd{
+  background:
+    linear-gradient(180deg, rgba(56,189,248,.06), rgba(56,189,248,0) 120px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, rgba(0,0,0,0) 1px 3px),
+    linear-gradient(160deg, var(--lcd2) 0%, var(--lcd) 60%, #0c1424 100%);
+  border:2px solid #1c2946;
+  border-radius:18px;
+  box-shadow: inset 0 0 0 2px #060b14, inset 0 0 36px rgba(0,0,0,.6);
+  padding:14px 12px calc(var(--dock-space) + 18px);
+  min-height:60vh;
+  overflow:hidden;
+}
+@media (min-width:760px){
+  .pokedex{padding:16px 18px 0}
+  .shell{padding:16px 18px 20px}
+  .lcd{padding:18px 18px calc(var(--dock-space) + 20px)}
+}
+.view{display:none}
+.view.active{display:block; animation:lcd-in .18s ease-out}
+@keyframes lcd-in{from{opacity:.3; transform:translateY(4px)} to{opacity:1; transform:none}}
+
+.panel{
+  background:rgba(19,28,46,.82); border:1px solid var(--line); border-radius:14px; padding:12px;
+  margin-bottom:12px; min-width:0;
+}
+.panel h2{
+  font-family:Galmuri11, Pretendard, sans-serif; font-size:17px; color:#fff; display:flex; align-items:center; gap:8px;
+}
+.panel h2 .tag{
+  font-family:JetBrains Mono, monospace; font-size:10px; font-weight:700; letter-spacing:.06em;
+  color:#04121f; background:var(--cyan); padding:2px 6px; border-radius:5px;
+}
+.sub{color:var(--muted); font-size:12.5px; margin-top:4px}
+.mono{font-family:JetBrains Mono, Pretendard, monospace; font-variant-numeric:tabular-nums}
+
+/* ---------------- 검색 ---------------- */
+.search-form{display:flex; gap:8px; margin-top:10px; min-width:0}
+.search-form input{
+  flex:1 1 auto; min-width:0; height:46px; padding:0 12px; border-radius:10px;
+  background:#0a1324; color:var(--ink); border:1.5px solid var(--line2);
+}
+.search-form input::placeholder{color:#7f92b8}
+.search-form input:focus{outline:2px solid var(--cyan); outline-offset:1px}
+.btn{
+  min-height:44px; padding:0 14px; border-radius:10px; border:1.5px solid var(--line2);
+  background:#18243c; color:var(--ink); font-weight:700; font-size:14px;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; text-decoration:none;
+  transition: transform .06s ease, background .12s ease;
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#59c9ff,#1c92e6); border-color:#0b5fa8; color:#03182b}
+.btn.warn{background:linear-gradient(180deg,#ffd257,#f0a713); border-color:#a86d00; color:#2a1a00}
+.btn.ghost{background:transparent}
+.btn.small{min-height:38px; padding:0 10px; font-size:12.5px; border-radius:9px}
+.btn:focus-visible, .dex-card:focus-visible, .place-item:focus-visible, .tabbtn:focus-visible, .segbtn:focus-visible, .pack-opt:focus-visible, .chip:focus-visible, .reveal-card:focus-visible{
+  outline:2.5px solid var(--amber); outline-offset:2px;
+}
+.chip-row{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.chip{
+  min-height:38px; padding:0 11px; border-radius:999px; border:1px solid var(--line2);
+  background:#0d1729; color:var(--muted); font-size:12.5px; font-weight:700;
+}
+.chip[aria-pressed="true"]{background:var(--cyan); color:#04121f; border-color:#74d4ff}
+
+.search-result{margin-top:12px; min-width:0}
+.search-result:empty{display:none}
+.live-box{border:1px solid var(--line2); border-radius:12px; padding:10px 12px; background:#0b1526; margin-bottom:10px}
+.live-box header{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:800; font-size:13.5px}
+.badge{font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px; font-family:JetBrains Mono, monospace}
+.badge.ok{background:rgba(163,230,53,.16); color:var(--lime); border:1px solid rgba(163,230,53,.45)}
+.badge.fail{background:rgba(251,113,133,.14); color:var(--pink); border:1px solid rgba(251,113,133,.45)}
+.badge.new{background:var(--amber); color:#2a1c00}
+.stat-row{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0}
+.stat-pill{background:#111d33; border:1px solid var(--line); border-radius:9px; padding:6px 10px; font-size:12px; color:var(--muted)}
+.stat-pill strong{color:var(--ink); font-family:JetBrains Mono, monospace; font-size:13.5px}
+.listing{display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px dashed var(--line); min-width:0}
+.listing .t{flex:1 1 auto; min-width:0; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.listing .p{font-family:JetBrains Mono, monospace; font-weight:800; font-size:13px; white-space:nowrap}
+.listing a{flex:0 0 auto; font-size:12px; font-weight:800; text-decoration:none; border:1px solid var(--line2); padding:6px 9px; border-radius:8px; min-height:34px; display:inline-flex; align-items:center}
+.notice{background:rgba(251,191,36,.08); border:1px solid rgba(251,191,36,.4); color:#ffe6a6; border-radius:10px; padding:9px 11px; font-size:12.5px; margin-top:8px}
+.link-row{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+
+/* ---------------- 시세 도감 그리드 ---------------- */
+.section-head{display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:14px 2px 10px}
+.section-head h2{font-family:Galmuri11, Pretendard, sans-serif; font-size:18px; color:#fff}
+.section-head .meta{font-size:11.5px; color:var(--muted)}
+.sort-wrap{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted)}
+.sort-wrap select{
+  height:38px; border-radius:9px; background:#0d1729; border:1.5px solid var(--line2); color:var(--ink); padding:0 8px;
+}
+.dex-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; min-width:0}
+@media (min-width:780px){ .dex-grid{grid-template-columns:repeat(auto-fill, minmax(196px, 1fr)); gap:12px} }
+.dex-card{
+  position:relative; display:flex; flex-direction:column; text-align:left; gap:6px;
+  background:linear-gradient(180deg,#16223a,#101a2d); border:1.5px solid var(--line); border-radius:14px;
+  padding:9px; min-width:0; color:var(--ink); cursor:pointer;
+  transition: border-color .12s ease, transform .08s ease, box-shadow .12s ease;
+}
+.dex-card:hover{border-color:#4d6ea8}
+.dex-card:active{transform:scale(.985)}
+.dex-card .imgwrap{position:relative; border-radius:9px; overflow:hidden; background:#0a1120; aspect-ratio:360/504}
+.dex-card img{width:100%; height:100%; object-fit:cover}
+.rarity{
+  position:absolute; top:6px; left:6px; font-family:JetBrains Mono, monospace; font-size:10px; font-weight:800;
+  padding:2px 6px; border-radius:6px; background:rgba(5,10,20,.82); border:1px solid rgba(255,255,255,.2); color:#fff;
+}
+.rarity.r-SAR{background:linear-gradient(90deg,#f59e0b,#ef4444); border-color:#ffd28a}
+.rarity.r-SR{background:linear-gradient(90deg,#7c3aed,#2563eb); border-color:#c4b5fd}
+.rarity.r-AR{background:linear-gradient(90deg,#0ea5e9,#10b981); border-color:#a7f3d0}
+.rarity.r-UR{background:linear-gradient(90deg,#eab308,#a16207); border-color:#fde68a}
+.rarity.r-SA{background:linear-gradient(90deg,#06b6d4,#3b82f6); border-color:#a5f3fc}
+.rarity.r-MUR{background:linear-gradient(90deg,#f59e0b,#a855f7 50%,#ef4444); border-color:#fde68a}
+.rarity.r-MA{background:linear-gradient(90deg,#f43f5e,#f59e0b); border-color:#fecdd3}
+.rarity.r-HR{background:linear-gradient(90deg,#f97316,#eab308); border-color:#fde68a}
+.rarity.r-FUR{background:linear-gradient(90deg,#eab308,#f97316 55%,#ef4444); border-color:#fde68a}
+.rarity.r-30th{background:linear-gradient(90deg,#eab308,#ef4444); border-color:#fde68a}
+.dex-card h3{font-size:13.5px; font-weight:800; line-height:1.25; min-width:0; overflow-wrap:anywhere}
+.dex-card .num{font-family:JetBrains Mono, monospace; font-size:10.5px; color:var(--muted); font-weight:600; margin-left:3px}
+.dex-card .setname{font-size:11px; color:var(--dim); margin-top:-3px}
+.dex-card .best{display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; margin-top:2px}
+.dex-card .best .lbl{font-size:10px; color:var(--muted); background:#0b1322; border-radius:5px; padding:1px 5px}
+.dex-card .best strong{font-family:JetBrains Mono, monospace; font-size:14.5px; color:var(--amber)}
+.dex-card .best em{font-style:normal; font-size:10.5px; color:var(--lime); font-weight:700}
+.mini-prices{display:grid; grid-template-columns:1fr 1fr; gap:3px 6px; margin-top:2px}
+.mini-prices div{display:flex; justify-content:space-between; gap:4px; font-size:10px; color:var(--muted); min-width:0}
+.mini-prices b{font-family:JetBrains Mono, monospace; color:#d7e3fa; font-weight:600; white-space:nowrap}
+
+/* ---------------- 모달(카드 상세) ---------------- */
+.modal{position:fixed; inset:0; z-index:80; display:none}
+.modal.open{display:block}
+.modal-bg{position:absolute; inset:0; background:rgba(4,8,16,.72); backdrop-filter:blur(3px)}
+.sheet{
+  position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+  width:min(720px, 100%); max-height:88vh; overflow:auto; -webkit-overflow-scrolling:touch;
+  background:linear-gradient(170deg,#17233c,#0e1728 70%); border:2px solid var(--line2); border-bottom:0;
+  border-radius:20px 20px 0 0; padding:14px 14px calc(16px + var(--safe)); box-shadow:0 -12px 40px rgba(0,0,0,.6);
+}
+@media (min-width:760px){
+  .sheet{top:50%; bottom:auto; transform:translate(-50%,-50%); border-radius:20px; border-bottom:2px solid var(--line2); max-height:86vh;}
+}
+.sheet-close{
+  position:sticky; top:0; float:right; width:44px; height:44px; border-radius:12px; border:1.5px solid var(--line2);
+  background:#101b30; color:var(--ink); font-size:20px; font-weight:800; margin:-4px -2px 4px 6px;
+}
+.card-detail-top{display:flex; gap:12px; min-width:0; flex-wrap:wrap}
+.card-detail-top .pic{flex:0 0 132px; width:132px; border-radius:12px; overflow:hidden; border:1px solid var(--line2); background:#0a1120; align-self:flex-start}
+.card-detail-top .meta{flex:1 1 190px; min-width:0}
+.card-detail-top h3{font-family:Galmuri11, Pretendard, sans-serif; font-size:19px; color:#fff; line-height:1.25; overflow-wrap:anywhere}
+.badges{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0}
+.pill{font-size:11px; padding:3px 8px; border-radius:999px; border:1px solid var(--line2); color:var(--muted); background:#0d1729; font-weight:700}
+.p-table{width:100%; border-collapse:collapse; margin-top:12px; font-size:12.5px}
+.p-table th, .p-table td{padding:9px 6px; border-top:1px solid var(--line); text-align:left; vertical-align:top}
+.p-table th{font-size:11px; color:var(--dim); font-weight:700; white-space:nowrap}
+.p-table .plat{font-weight:800; white-space:nowrap}
+.p-table .price{font-family:JetBrains Mono, monospace; font-weight:800; white-space:nowrap}
+.p-table .price small{display:block; font-weight:500; color:var(--muted); font-size:10.5px; white-space:normal}
+.p-table .note{color:var(--muted); font-size:11.5px}
+.p-table tr.best td{background:rgba(251,191,36,.08)}
+.p-table tr.best .price{color:var(--amber)}
+.p-table .lo{display:inline-block; font-size:9.5px; font-weight:800; color:#2a1c00; background:var(--amber); border-radius:5px; padding:1px 5px; margin-left:4px; vertical-align:1px}
+.p-table a{display:inline-flex; align-items:center; min-height:34px; padding:0 8px; border:1px solid var(--line2); border-radius:8px; text-decoration:none; font-size:11.5px; font-weight:800; white-space:nowrap}
+.fine{color:var(--dim); font-size:11px; margin-top:10px}
+
+/* ---------------- 자판기 레이더 ---------------- */
+.radar-layout{display:grid; grid-template-columns:1fr; gap:12px; min-width:0}
+@media (min-width:880px){
+  .radar-layout{grid-template-columns:minmax(0,1fr) minmax(320px, 400px); align-items:start}
+  .map-panel{position:sticky; top:10px; order:2}
+  .place-list-wrap{order:1}
+}
+.map-panel{min-width:0}
+.map-frame-wrap{border-radius:12px; overflow:hidden; border:1.5px solid var(--line2); background:#0a1120}
+.pokedex-footer{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; margin:8px 4px calc(var(--dock-space) + 6px); font-size:11.5px; color:#ffe3e3; line-height:1.4}
+.pokedex-footer a{color:#fff; font-weight:800; text-decoration:underline; text-underline-offset:2px; white-space:nowrap}
+.map-frame-wrap iframe{display:block; width:100%; height:240px; border:0; background:#dfe8f2}
+@media (min-width:760px){ .map-frame-wrap iframe{height:280px} }
+.map-info{padding:10px 12px; background:#101a2d; border:1.5px solid var(--line2); border-radius:12px; margin-bottom:8px}
+.map-info h3{font-size:16px; color:#fff; font-weight:800; line-height:1.3}
+.map-info .addr{font-size:12.5px; color:var(--muted); margin-top:3px}
+.map-info .note{font-size:12px; color:#cfe0ff; margin-top:6px}
+.map-actions{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 4px}
+.map-actions a{flex:1 1 auto}
+.map-panel .fine{margin-top:0}
+.map-empty{border:1.5px dashed var(--line2); border-radius:12px; padding:18px 12px; text-align:center; color:var(--muted); font-size:12.5px}
+.place-list{display:flex; flex-direction:column; gap:8px; min-width:0}
+.place-item{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left; min-width:0;
+  background:#111c31; border:1.5px solid var(--line); border-radius:12px; padding:10px 11px; color:var(--ink);
+  min-height:58px;
+}
+.place-item[aria-pressed="true"]{border-color:var(--cyan); background:#14253f; box-shadow:0 0 0 1px var(--cyan) inset}
+.place-item .pin{
+  flex:0 0 auto; width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+  background:#0b1526; border:1px solid var(--line2);
+}
+.place-item .ptxt{flex:1 1 auto; min-width:0}
+.place-item .pname{font-size:13.5px; font-weight:800; display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+.place-item .paddr{font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tbadge{font-size:10px; font-weight:800; padding:1px 6px; border-radius:5px; border:1px solid var(--line2); color:var(--muted); white-space:nowrap}
+.tbadge.vending{color:#7dd3fc; border-color:#2e6f96; background:rgba(56,189,248,.1)}
+.tbadge.shop{color:#fcd34d; border-color:#8a6a1a; background:rgba(251,191,36,.1)}
+
+/* ---------------- 팩까기 / 내 도감 ---------------- */
+.seg{display:grid; grid-template-columns:1fr 1fr; gap:6px; background:#0b1425; border:1px solid var(--line); border-radius:12px; padding:5px}
+.segbtn{
+  min-height:44px; border-radius:9px; border:0; background:transparent; color:var(--muted); font-weight:800; font-size:13.5px;
+}
+.segbtn[aria-selected="true"]{background:linear-gradient(180deg,#2a416b,#1c2f52); color:#fff; box-shadow:0 1px 0 rgba(255,255,255,.15) inset}
+.mode-row{display:grid; grid-template-columns:1fr; gap:8px; margin-top:10px}
+@media (min-width:560px){ .mode-row{grid-template-columns:1fr 1fr} }
+.mode-opt{
+  text-align:left; border-radius:12px; border:1.5px solid var(--line); background:#111c31; padding:10px 12px; min-height:62px; color:var(--ink);
+}
+.mode-opt[aria-pressed="true"]{border-color:var(--amber); background:#1c2740; box-shadow:0 0 0 1px var(--amber) inset}
+.mode-opt b{display:flex; align-items:center; gap:6px; font-size:13.5px}
+.mode-opt span{display:block; font-size:11.5px; color:var(--muted); margin-top:2px}
+.pack-row{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:12px}
+.pack-opt{
+  position:relative; min-width:0; border-radius:12px; border:1.5px solid var(--line); padding:10px 8px; min-height:84px;
+  color:#fff; text-align:left; overflow:hidden;
+}
+.pack-opt .pk-name{font-family:Galmuri11, Pretendard, sans-serif; font-size:13.5px; line-height:1.2; position:relative; z-index:1; text-shadow:0 1px 2px rgba(0,0,0,.5); overflow-wrap:anywhere}
+.pack-opt .pk-code{font-family:JetBrains Mono, monospace; font-size:10px; opacity:.9; position:relative; z-index:1}
+.pack-opt .pk-tag{font-size:10.5px; color:#ffe9c7; margin-top:4px; position:relative; z-index:1; display:block; line-height:1.25}
+.pack-opt::after{content:""; position:absolute; inset:0; background:repeating-linear-gradient(115deg, rgba(255,255,255,.16) 0 7px, rgba(255,255,255,0) 7px 22px); opacity:.55}
+.pack-opt[aria-pressed="true"]{border-color:#fff; box-shadow:0 0 0 2px #fff inset, 0 6px 18px rgba(0,0,0,.35)}
+.pack-opt[disabled]{opacity:.42; filter:saturate(.4)}
+.pack-opt .ribbon{
+  position:absolute; top:6px; right:-26px; transform:rotate(35deg); background:var(--amber); color:#2a1c00;
+  font-size:9.5px; font-weight:900; padding:2px 28px; z-index:2;
+}
+.stage{
+  margin-top:14px; border:1px solid var(--line); border-radius:16px; background:
+    radial-gradient(90% 80% at 50% 0%, rgba(56,189,248,.12), rgba(0,0,0,0) 60%), #0b1424;
+  padding:14px 10px; min-height:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center;
+}
+.stage-hint{font-size:12.5px; color:var(--muted)}
+.booster{
+  position:relative; width:min(210px, 62vw); aspect-ratio: 210/330; border:0; padding:0; background:transparent; cursor:pointer;
+  filter:drop-shadow(0 14px 20px rgba(0,0,0,.55)); transition: transform .12s ease;
+}
+.booster:active{transform:scale(.97)}
+.booster .body{
+  position:absolute; inset:0; border-radius:8px 8px 10px 10px; overflow:hidden;
+  background:linear-gradient(160deg, var(--pk1,#e63946) 0%, var(--pk1,#e63946) 45%, var(--pk2,#ffb703) 100%);
+  border:2px solid rgba(255,255,255,.55);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:16px 12px;
+}
+.booster .body::before{
+  content:""; position:absolute; inset:0;
+  background:
+    repeating-linear-gradient(115deg, rgba(255,255,255,.22) 0 8px, rgba(255,255,255,0) 8px 26px),
+    radial-gradient(circle at 50% 28%, rgba(255,255,255,.45) 0 8%, rgba(255,255,255,0) 40%);
+  mix-blend-mode:screen; pointer-events:none;
+}
+.booster .crimp{position:absolute; left:0; right:0; top:0; height:16px; background:repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 3px, rgba(255,255,255,.35) 3px 6px); z-index:2}
+.booster .crimp.bot{top:auto; bottom:0}
+.booster .pk-logo{font-family:Galmuri11, Pretendard, sans-serif; font-size:22px; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.45); position:relative; z-index:1; line-height:1.15}
+.booster .pk-sub{font-family:JetBrains Mono, monospace; font-size:11px; color:#fff; background:rgba(0,0,0,.32); padding:2px 8px; border-radius:999px; position:relative; z-index:1}
+.booster .pk-ball{width:54px; height:54px; border-radius:50%; background:linear-gradient(180deg,#ff4b4b 0 46%, #fff 46% 54%, #f2f5fb 54% 100%); border:4px solid #111827; position:relative; z-index:1; box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.booster .pk-ball::after{content:""; position:absolute; left:50%; top:50%; width:16px; height:16px; transform:translate(-50%,-50%); border-radius:50%; background:#fff; border:4px solid #111827}
+.booster.tearing{animation:tear .45s ease forwards}
+@keyframes tear{0%{transform:rotate(0) scale(1)} 30%{transform:rotate(-4deg) scale(1.03)} 100%{transform:rotate(-10deg) translateY(26px) scale(.9); opacity:0}}
+.reveal-row{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; width:100%; max-width:760px}
+@media (max-width:560px){ .reveal-row{grid-template-columns:repeat(2, minmax(0,1fr)); max-width:340px} .reveal-row .reveal-card:nth-child(5){grid-column:1 / -1; max-width:160px; justify-self:center; width:100%} }
+.reveal-card{
+  position:relative; aspect-ratio:360/504; border-radius:10px; border:1.5px solid var(--line2); background:transparent; padding:0; perspective:800px; min-width:0;
+}
+.reveal-card .inner{position:absolute; inset:0; transform-style:preserve-3d; transition:transform .45s cubic-bezier(.2,.7,.2,1); border-radius:10px}
+.reveal-card.flipped .inner{transform:rotateY(180deg)}
+.reveal-card .face{position:absolute; inset:0; border-radius:10px; backface-visibility:hidden; overflow:hidden; display:flex; align-items:center; justify-content:center}
+.reveal-card .back{
+  background:
+    radial-gradient(circle at 50% 50%, rgba(56,189,248,.25) 0 16%, rgba(0,0,0,0) 17%),
+    repeating-linear-gradient(45deg, #12213c 0 8px, #0d1830 8px 16px);
+  border:2px solid #2e4a78;
+}
+.reveal-card .back::after{
+  content:""; width:46%; aspect-ratio:1; border-radius:50%;
+  background:linear-gradient(180deg,#ff5a5f 0 46%, #fff 46% 54%, #eef2fa 54% 100%);
+  border:3px solid #0b1220; position:relative;
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.12);
+}
+.reveal-card .front{transform:rotateY(180deg); background:#0a1120; flex-direction:column; gap:0}
+.reveal-card .front img{width:100%; height:100%; object-fit:cover}
+.reveal-card .card-meta{
+  position:absolute; left:0; right:0; bottom:0; padding:16px 5px 4px; background:linear-gradient(180deg, rgba(5,10,20,0), rgba(5,10,20,.94) 46%);
+  text-align:center;
+}
+.reveal-card .card-meta .nm{font-size:10.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.reveal-card .card-meta .pr{font-family:JetBrains Mono, monospace; font-size:10px; color:var(--amber)}
+.reveal-card .rbadge{position:absolute; top:5px; left:5px; z-index:2; font-family:JetBrains Mono, monospace; font-size:9.5px; font-weight:900; padding:2px 5px; border-radius:5px; background:rgba(4,10,20,.88); border:1px solid rgba(255,255,255,.25)}
+.reveal-card .newb{position:absolute; top:5px; right:5px; z-index:2; font-size:9px; font-weight:900; background:var(--amber); color:#2a1c00; padding:2px 5px; border-radius:5px}
+.reveal-card:not(.flipped) .rbadge, .reveal-card:not(.flipped) .newb{display:none}
+.stage-msg{font-size:13px; color:#dbe7ff; line-height:1.45}
+.stage-msg b{color:var(--amber)}
+.stage-actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+
+/* 내 도감 */
+.stats-grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px}
+@media (min-width:640px){ .stats-grid{grid-template-columns:repeat(4, minmax(0,1fr))} }
+.stat-card{background:#111c31; border:1px solid var(--line); border-radius:12px; padding:10px 12px; min-width:0}
+.stat-card .k{font-size:11px; color:var(--muted)}
+.stat-card .v{font-family:JetBrains Mono, monospace; font-size:18px; font-weight:800; color:#fff; margin-top:2px; overflow-wrap:anywhere}
+.stat-card .v small{font-size:11px; color:var(--muted); font-weight:600}
+.progress{margin-top:10px}
+.progress .bar{height:12px; border-radius:999px; background:#0a1324; border:1px solid var(--line); overflow:hidden}
+.progress .fill{height:100%; width:0%; background:linear-gradient(90deg,#38bdf8,#a3e635); border-radius:999px; transition:width .4s ease}
+.progress .lbl{display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-top:5px}
+.collection-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:8px; margin-top:12px}
+@media (min-width:780px){ .collection-grid{grid-template-columns:repeat(auto-fill, minmax(126px, 1fr)); gap:10px} }
+.col-card{position:relative; border:1.5px solid var(--line); border-radius:11px; background:#101a2d; padding:5px; text-align:left; color:var(--ink); min-width:0; min-height:44px}
+.col-card.owned{border-color:#3f6ea5}
+.col-card .cimg{aspect-ratio:360/504; border-radius:7px; overflow:hidden; background:#0a1120}
+.col-card .cimg img{width:100%; height:100%; object-fit:cover}
+.col-card.locked .cimg img{filter:brightness(0) opacity(.62)}
+.col-card .cname{font-size:11px; font-weight:800; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.col-card .cmeta{font-size:10px; color:var(--muted); display:flex; justify-content:space-between; gap:4px}
+.col-card .qty{position:absolute; top:8px; right:8px; font-family:JetBrains Mono, monospace; font-size:10px; font-weight:800; background:var(--amber); color:#2a1c00; padding:1px 6px; border-radius:999px}
+.col-card .lock{position:absolute; top:8px; left:8px; font-size:10px; font-weight:800; color:#b6c4e0; background:rgba(4,10,20,.8); padding:1px 6px; border-radius:999px; border:1px solid var(--line2)}
+.history{margin-top:10px; display:flex; flex-direction:column; gap:6px}
+.history .hrow{display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); border-top:1px dashed var(--line); padding-top:6px}
+.history .hrow b{color:var(--ink); font-weight:700}
+.history .hrow .mono{margin-left:auto; font-size:11px}
+
+/* ---------------- 하단 고정 도크: 탭 + 광고 슬롯 ---------------- */
+.bottom-dock{
+  position:fixed; left:0; right:0; bottom:0; z-index:60;
+  background:linear-gradient(180deg, rgba(110,12,12,.96), #8f1212 55%, #7a0e0e 100%);
+  border-top:2px solid #ff8a80;
+  box-shadow:0 -8px 22px rgba(0,0,0,.45);
+  padding:8px 10px calc(8px + var(--safe));
+}
+.dock-inner{max-width:1180px; margin:0 auto}
+.tabbar{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; height:var(--tab-h); margin-bottom:var(--gap)}
+.tabbtn{
+  display:flex; align-items:center; justify-content:center; gap:6px; min-width:0; height:var(--tab-h);
+  border-radius:12px; border:1.5px solid rgba(255,255,255,.28); background:rgba(0,0,0,.22); color:#ffe3df;
+  font-weight:800; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.tabbtn svg{flex:0 0 auto}
+.tabbtn[aria-selected="true"]{background:linear-gradient(180deg,#2a4a7c,#162b4d); color:#fff; border-color:#8fd8ff; box-shadow:0 0 0 1px #8fd8ff inset}
+@media (max-width:380px){ .tabbtn{font-size:11.5px; gap:4px} }
+@media (min-width:760px){ .tabbtn{font-size:14px} }
+
+/* 광고 슬롯: 모바일 320x50 / PC(≥760px) 728x90 */
+.ad-slot{
+  width:100%; max-width:320px; height:var(--ad-h); margin:0 auto;
+  border-radius:8px; border:1px dashed rgba(255,255,255,.45);
+  background:repeating-linear-gradient(45deg, rgba(255,255,255,.09) 0 8px, rgba(255,255,255,.03) 8px 16px);
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+}
+@media (min-width:760px){ .ad-slot{max-width:728px} }
+.ad-placeholder{
+  color:#fff; font-size:10px; line-height:1.25; font-weight:700; letter-spacing:.02em; text-align:center;
+  padding:0 8px; text-shadow:0 1px 2px rgba(0,0,0,.5);
+}
+@media (min-width:760px){ .ad-placeholder{font-size:13px} }
+.ad-slot ins{display:block}
+
+/* 기타 */
+.toast{
+  position:fixed; left:50%; bottom:calc(var(--dock-space) + 12px); transform:translateX(-50%) translateY(14px);
+  background:#0b1526; color:#fff; border:1.5px solid var(--line2); border-radius:12px; padding:10px 14px; font-size:13px;
+  z-index:90; opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease; max-width:min(92vw, 420px); text-align:center;
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){ *{animation-duration:.001s !important; transition-duration:.001s !important} }
+
+/* ===== 100종 확장: 카드 스프라이트 아틀라스 · 등급 시세 · 확률표 · 자판기 지역 필터 ===== */
+.atlas{width:100%; height:100%; background-repeat:no-repeat; background-size:500% 500%; background-position:calc(var(--c) * 25%) calc(var(--r) * 25%); background-color:#0a1120; display:block}
+.dex-card .imgwrap .atlas{position:absolute; inset:0}
+.card-detail-top .pic .atlas{width:100%; aspect-ratio:240/335}
+.grade-line{display:flex; gap:4px; flex-wrap:wrap; margin-top:1px}
+.grade-badge{font-family:JetBrains Mono, monospace; font-size:9.5px; font-weight:700; color:#cbd5e1; background:#0b1322; border:1px solid var(--line); border-radius:5px; padding:1px 5px; white-space:nowrap}
+.grade-badge b{color:var(--amber); font-weight:800; margin-left:3px}
+.grade-badge.na b{color:var(--dim); font-weight:600}
+.pack-opt .pkimg{display:block; width:72px; height:auto; min-height:96px; object-fit:contain; margin:0 auto 5px; border-radius:4px; position:relative; z-index:1; box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.booster .packimg{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:3; border-radius:6px; filter:drop-shadow(0 14px 20px rgba(0,0,0,.55)); pointer-events:none}
+.booster.has-img .body,.booster.has-img .crimp{display:none}
+
+/* ===== 한판(번개장터·KREAM) / 일판(스니덩·메루카리) 가격 분리 ===== */
+.best.best-kr strong{color:var(--amber)}
+.best.best-jp strong{color:#67e8f9}
+.best .lbl.kr{background:rgba(251,191,36,.16); color:#fcd34d}
+.best .lbl.jp{background:rgba(103,232,249,.14); color:#a5f3fc}
+.mini-prices div.kr span{color:#fcd34d}
+.mini-prices div.jp span{color:#a5f3fc}
+.pill.kr-pill{border-color:#8a6a1a; color:#fcd34d; background:rgba(251,191,36,.1)}
+.pill.jp-pill{border-color:#2e6f96; color:#a5f3fc; background:rgba(103,232,249,.1)}
+.price-grp{margin-top:12px; font-size:12px; font-weight:800; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.price-grp.kr{color:#fcd34d}
+.price-grp.jp{color:#a5f3fc}
+.price-grp .hint{font-weight:500; font-size:10.5px; color:var(--muted)}
+.price-grp + .p-table{margin-top:4px}
+
+/* ===== 팩 그룹 헤더 · 팩 스프라이트 · 아틀라스(팩 결과/내 도감) ===== */
+.pack-group-title{grid-column:1 / -1; display:flex; align-items:center; gap:8px; font-family:Galmuri11,Pretendard,sans-serif; font-size:12.5px; color:#e2ecff; margin:4px 2px 0; letter-spacing:.02em}
+.pack-group-title:first-child{margin-top:0}
+.pack-group-title .mono{font-size:10px; color:var(--muted); background:#0b1425; border:1px solid var(--line); border-radius:999px; padding:1px 7px; font-weight:700}
+.reveal-card .front .atlas{position:absolute; inset:0; width:100%; height:100%}
+.reveal-card .card-meta{z-index:2}
+.col-card .cimg{position:relative}
+.col-card .cimg .atlas{position:absolute; inset:0}
+.col-card.locked .cimg .atlas{filter:brightness(0) opacity(.62)}
+.prob-bonus{margin-top:10px; border-top:1px solid var(--line2); padding-top:8px}
+.prob-bonus h5{font-size:11.5px; color:var(--amber); margin-bottom:3px}
+.prob-bonus .pnote{margin-bottom:4px}
+.prob-bonus .pill{background:linear-gradient(90deg,#f59e0b,#a855f7); color:#fff; border-color:#fde68a}
+.prob-wrap{margin-top:10px; display:flex; flex-direction:column; align-items:center; gap:8px; width:100%}
+.prob-panel{width:100%; max-width:760px; border:1px solid var(--line2); border-radius:12px; padding:8px 10px; background:#0d1729; text-align:left}
+.prob-panel h4{font-size:12.5px; color:#fff; margin-bottom:4px}
+.prob-panel .pnote{font-size:10.5px; color:var(--muted); margin-bottom:6px}
+.prob-row{display:flex; align-items:center; gap:6px; font-size:11.5px; padding:4px 0; border-top:1px dashed var(--line)}
+.prob-row .pnm{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink)}
+.prob-row .pno{font-family:JetBrains Mono, monospace; font-size:10px; color:var(--muted)}
+.prob-row .pct{font-family:JetBrains Mono, monospace; font-weight:800; color:#cbd5e1; white-space:nowrap}
+.prob-row.mid .pct{color:var(--lime)}
+.prob-row.rare .pct{color:var(--amber)}
+.prob-row.rare .pnm{color:#fff; font-weight:800}
+.prob-row .pill{padding:1px 6px; font-size:9.5px}
+.official-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:8px; margin-top:8px}
+.official-card{border:1px solid var(--line2); border-radius:10px; background:#101a2d; padding:8px; color:var(--ink); text-decoration:none; display:flex; gap:8px; align-items:center; min-width:0}
+.official-card .oimg{flex:0 0 46px; width:46px; height:64px; border-radius:5px; overflow:hidden; background:#0a1120}
+.official-card .oimg img{width:100%; height:100%; object-fit:cover}
+.official-card .otxt{min-width:0}
+.official-card .otxt b{display:block; font-size:12px; overflow-wrap:anywhere}
+.official-card .otxt small{display:block; color:var(--muted); font-size:10px}
+.place-count{font-size:11px; color:var(--muted); margin-top:4px}
+.map-nocoord{padding:14px 12px; text-align:center; font-size:12px; color:var(--muted); background:#0a1120; min-height:150px; display:none; flex-direction:column; gap:8px; align-items:center; justify-content:center}
+
+/* ===== v2: 시세 도감 타일·상세 모달·실시간 검색 업그레이드 ===== */
+.dex-card .best strong.na{font-family:Pretendard, sans-serif; font-size:11.5px; color:var(--dim); font-weight:600}
+.dex-card .grade-line .grade-badge i{font-style:normal; margin-left:2px; font-size:9px}
+.grade-badge.psa-kr,.grade-badge.psa-jp{border-color:rgba(251,191,36,.35); background:rgba(251,191,36,.08)}
+.grade-badge.psa-jp b{color:#67e8f9}
+.grade-badge.brg{border-color:rgba(167,139,250,.4); background:rgba(167,139,250,.09)}
+.grade-badge.brg b{color:#c4b5fd}
+.mini-prices div.none{grid-column:1 / -1; justify-content:flex-start; color:var(--dim); font-size:10px}
+.dex-kicker{font-size:11.5px; color:#93c5fd; font-weight:700; letter-spacing:.01em; margin-bottom:2px}
+.dex-kicker .mono{color:var(--muted); margin-left:4px}
+.r-pill{color:#fff; border-color:rgba(255,255,255,.28)}
+.dex-facts{display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin:7px 0 0; padding:8px 9px; border:1px solid var(--line); border-radius:10px; background:rgba(9,16,30,.55)}
+.dex-facts div{min-width:0}
+.dex-facts dt{font-size:10px; color:var(--dim); font-weight:700}
+.dex-facts dd{margin:1px 0 0; font-size:12px; color:#e2e8f0; font-weight:700; overflow-wrap:anywhere}
+.dex-facts dd a{color:#93c5fd; text-decoration:none; font-weight:800}
+.sec-title{margin-top:14px; font-size:13px; font-weight:800; color:#fff; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap}
+.sec-title span{font-size:10.5px; color:var(--muted); font-weight:600}
+.grade-compare{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:7px}
+@media (max-width:430px){ .grade-compare{grid-template-columns:1fr 1fr} .gc-box.raw{grid-column:1 / -1} }
+.gc-box{border:1px solid var(--line); border-radius:12px; padding:9px 9px 8px; background:linear-gradient(180deg,#132039,#0d1729); min-width:0; display:flex; flex-direction:column; gap:2px}
+.gc-box.raw{border-color:rgba(103,232,249,.3)}
+.gc-box.psa{border-color:rgba(251,191,36,.42)}
+.gc-box.brg{border-color:rgba(167,139,250,.42)}
+.gc-k{font-size:10.5px; color:var(--muted); font-weight:800; letter-spacing:.02em; white-space:nowrap}
+.gc-k small{font-weight:600; font-size:9.5px; color:var(--dim)}
+.gc-v{font-family:JetBrains Mono, monospace; font-size:14.5px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.gc-box.psa .gc-v{color:var(--amber)}
+.gc-box.brg .gc-v{color:#c4b5fd}
+.gc-v.na{font-family:Pretendard, sans-serif; font-size:12px; color:var(--dim); font-weight:600}
+.gc-sub{font-size:10px; color:var(--muted); line-height:1.32; overflow-wrap:anywhere}
+.gc-sub2{font-size:10px; color:#a5f3fc; line-height:1.32; overflow-wrap:anywhere}
+.gc-prem{margin-top:auto; padding-top:4px; font-family:JetBrains Mono, monospace; font-size:10px; font-weight:800; color:var(--lime)}
+.grade-meta{margin-top:6px; font-size:10.5px; color:var(--dim); line-height:1.45}
+.src-link{color:#93c5fd; font-weight:800; text-decoration:none; margin-left:4px; white-space:nowrap}
+.plat-compare{display:grid; grid-template-columns:1fr; gap:9px; margin-top:7px}
+@media (min-width:620px){ .plat-compare{grid-template-columns:1fr 1fr} }
+.plat-card{border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:#0c1628; min-width:0}
+.plat-card.kr{border-color:rgba(252,211,77,.28)}
+.plat-card.jp{border-color:rgba(165,243,252,.25)}
+.plat-card>header{font-size:12px; font-weight:800; margin-bottom:2px; display:flex; flex-direction:column; gap:1px}
+.plat-card.kr>header{color:#fcd34d}
+.plat-card.jp>header{color:#a5f3fc}
+.plat-card>header span{font-size:10px; color:var(--muted); font-weight:500}
+.pc-row{border-top:1px dashed var(--line); padding:7px 0 6px; display:flex; flex-direction:column; gap:2px; min-width:0}
+.pc-row:first-of-type{border-top:0}
+.pc-row.best{background:linear-gradient(90deg,rgba(251,191,36,.12),transparent); border-radius:8px; padding:7px 6px 6px; margin:0 -4px}
+.pc-top{display:flex; justify-content:space-between; align-items:baseline; gap:6px; flex-wrap:wrap}
+.pc-top .plat{font-size:12px; font-weight:800; color:#e2e8f0}
+.pc-top .price{font-family:JetBrains Mono, monospace; font-weight:800; font-size:13px; color:#fff; text-align:right}
+.pc-row.best .price{color:var(--amber)}
+.pc-top .price small{display:block; font-size:9.5px; font-weight:500; color:var(--muted)}
+.pc-top .lo{display:inline-block; font-size:9px; font-weight:800; color:#2a1c00; background:var(--amber); border-radius:5px; padding:1px 5px; margin-left:4px; vertical-align:1px}
+.pc-row .note{font-size:10.5px; color:var(--muted); line-height:1.35}
+.pc-row a{align-self:flex-start; display:inline-flex; align-items:center; min-height:30px; padding:0 8px; border:1px solid var(--line2); border-radius:8px; text-decoration:none; font-size:10.5px; font-weight:800; white-space:nowrap; color:#93c5fd}
+.pc-row .p-na{font-family:Pretendard, sans-serif; color:var(--dim); font-weight:600; font-size:11.5px}
+.sdx-grid{display:grid; grid-template-columns:1fr; gap:7px; margin-top:8px}
+@media (min-width:560px){ .sdx-grid{grid-template-columns:1fr 1fr} }
+.sdx-card{border:1px solid var(--line); border-radius:10px; background:#0e1a2f; padding:8px 9px; display:flex; flex-direction:column; gap:4px; min-width:0}
+.sdx-main{border:0; background:transparent; color:var(--ink); text-align:left; padding:0; cursor:pointer; display:flex; flex-direction:column; gap:3px; font:inherit}
+.sdx-main b{font-size:12.5px}
+.sdx-main small{font-size:10.5px; color:var(--muted)}
+.sdx-prices{display:flex; gap:10px; flex-wrap:wrap; font-size:11px; color:var(--muted)}
+.sdx-prices span{display:inline-flex; gap:3px; align-items:baseline}
+.sdx-prices b{font-family:JetBrains Mono, monospace; color:#fff; font-weight:800}
+.sdx-prices .kr b{color:var(--amber)}
+.sdx-prices .jp b{color:#67e8f9}
+.sdx-grade{display:flex; gap:5px; flex-wrap:wrap; font-family:JetBrains Mono, monospace; font-size:10px; color:#cbd5e1}
+.sdx-grade span{border:1px solid var(--line); border-radius:5px; padding:1px 5px; background:#0b1322}
+.sdx-grade b{color:var(--amber)}
+.sdx-src{align-self:flex-start; font-size:10px; font-weight:800; color:#93c5fd; text-decoration:none}
+
+/* ---------------- BGM 플레이어 바 ---------------- */
+.bgm-bar{
+  display:flex; align-items:center; gap:8px; margin:0 2px 10px; padding:7px 10px;
+  border-radius:14px; background:linear-gradient(135deg,#0f172a,#172542);
+  border:1px solid var(--line2); box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  min-width:0;
+}
+.bgm-btn{
+  flex:0 0 auto; min-width:36px; height:36px; padding:0 10px; border-radius:10px;
+  border:1px solid var(--line2); background:#131c2e; color:#fff;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  font-size:12px; font-weight:800; transition:transform .08s, background .15s;
+}
+.bgm-btn:active{transform:scale(.95)}
+.bgm-btn.playing{background:linear-gradient(180deg,#1d4ed8,#1e40af); border-color:#60a5fa; color:#fff}
+.bgm-info{min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:1px}
+.bgm-kicker{font-size:9.5px; font-weight:800; letter-spacing:.04em; color:var(--cyan); display:flex; align-items:center; gap:5px}
+.bgm-title{font-size:12px; font-weight:700; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+</style>
+</head>
+<body>
+<div class="pokedex">
+  <div class="shell">
+    <header class="dex-head">
+      <div class="lens" aria-hidden="true"></div>
+      <div class="title-box">
+        <div class="kicker">POKÉDEX · CARD PRICE &amp; PACK</div>
+        <h1>포켓몬 카드 도감</h1>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <div class="lights" aria-hidden="true"><span class="light r"></span><span class="light y"></span><span class="light g"></span></div>
+        <div class="date-chip mono" id="dateChip">----</div>
+      </div>
+    </header>
+
+    <div class="bgm-bar" id="bgmBar" aria-label="포켓몬 BGM 플레이어">
+      <button class="bgm-btn" id="bgmToggle" type="button" aria-label="BGM 재생/일시정지">▶ 재생</button>
+      <div class="bgm-info">
+        <div class="bgm-kicker"><span>🎵 POKÉDEX BGM</span><span class="mono" id="bgmState">랜덤 반복 대기</span></div>
+        <div class="bgm-title" id="bgmTitle">재생을 누르면 3곡이 랜덤 반복 재생돼요</div>
+      </div>
+      <button class="bgm-btn" id="bgmNext" type="button" aria-label="다음 랜덤 곡" title="다음 곡">⏭</button>
+      <button class="bgm-btn" id="bgmMute" type="button" aria-label="음소거" title="음소거">🔊</button>
+      <audio id="bgmAudio" preload="none" playsinline></audio>
+    </div>
+
+    <main class="lcd">
+      <!-- ================= VIEW 1: 시세 도감 ================= -->
+      <section class="view active" id="view-dex" aria-label="시세 도감">
+        <div class="panel">
+          <h2><span class="tag">DEX · 01</span>시세 도감 <span class="sub" style="font-family:Pretendard;font-weight:500;margin-left:auto">한판 · 일판 판본별 비교</span></h2>
+          <p class="sub">인기 포켓몬카드 <b>100종</b>의 <b>한판(번개장터 · KREAM)</b>과 <b>일판(SNKRDUNK · 메루카리)</b> 시세를 판본별로 나눠 보여드려요. <b>PSA 10 / BRG 10 등급 시세</b>는 RAW 대비 프리미엄까지 한눈에 비교! 카드명·영문·번호로 실시간 검색하면 <b>포켓몬 공식 카드 도감 DB</b>까지 바로 찾아드려요. <span class="mono">※ 판본마다 가격이 달라요 — 한판은 크림·번장, 일판은 스니덩·메루카리 기준!</span></p>
+          <form class="search-form" id="searchForm" role="search">
+            <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="카드명·영문·번호 (예: 리자몽, charizard, 201/165)" aria-label="카드 검색어">
+            <button class="btn primary" type="submit" id="searchBtn">실시간 조회</button>
+          </form>
+          <div class="chip-row" id="quickChips" aria-label="빠른 검색">
+            <button class="chip" type="button" data-q="메가리자몽">메가리자몽</button>
+            <button class="chip" type="button" data-q="메가레쿠쟈">메가레쿠쟈</button>
+            <button class="chip" type="button" data-q="피카츄 ex">피카츄 ex</button>
+            <button class="chip" type="button" data-q="릴리에">릴리에</button>
+            <button class="chip" type="button" data-q="마스터볼">마스터볼</button>
+            <button class="chip" type="button" data-q="로켓단">로켓단</button>
+          </div>
+          <div class="search-result" id="searchResult" aria-live="polite"></div>
+        </div>
+
+        <div class="panel" style="padding-bottom:14px">
+          <div class="section-head" style="margin-top:0">
+            <div>
+              <h2 style="font-family:Galmuri11,Pretendard,sans-serif;font-size:18px;color:#fff">도감 시세 목록</h2>
+              <div class="meta mono" id="dexMeta">조사 기준 ----</div>
+            </div>
+            <div class="sort-wrap">
+              <label for="dexSort">정렬</label>
+              <select id="dexSort">
+                <option value="low">통합 최저가 낮은순</option>
+                <option value="high">통합 최저가 높은순</option>
+                <option value="kr_low">🇰🇷 한판 낮은순 (번개장터·KREAM)</option>
+                <option value="kr_high">🇰🇷 한판 높은순 (번개장터·KREAM)</option>
+                <option value="jp_low">🇯🇵 일판 낮은순 (스니덩·메루카리)</option>
+                <option value="jp_high">🇯🇵 일판 높은순 (스니덩·메루카리)</option>
+                <option value="psa_high">🏅 PSA 10 시세 높은순</option>
+                <option value="psa_low">🏅 PSA 10 시세 낮은순</option>
+                <option value="name">이름순</option>
+              </select>
+            </div>
+          </div>
+          <div class="search-form" style="margin:8px 0 0">
+            <input id="dexQuery" type="search" enterkeyhint="search" autocomplete="off" placeholder="100종 목록 내 검색 (카드명·번호·세트명)" aria-label="100종 목록 내 검색">
+            <button class="btn" type="button" id="dexQueryClear">초기화</button>
+          </div>
+          <div class="chip-row" id="dexFilter" style="margin-top:8px" aria-label="레어도/시리즈 필터">
+            <button class="chip" type="button" data-filter="all" aria-pressed="true">전체 100</button>
+            <button class="chip" type="button" data-filter="sar" aria-pressed="false">SAR·SA</button>
+            <button class="chip" type="button" data-filter="ar" aria-pressed="false">AR</button>
+            <button class="chip" type="button" data-filter="mirror" aria-pressed="false">마스터볼</button>
+            <button class="chip" type="button" data-filter="srur" aria-pressed="false">SR·UR</button>
+            <button class="chip" type="button" data-filter="promo" aria-pressed="false">프로모</button>
+            <button class="chip" type="button" data-filter="151" aria-pressed="false">151</button>
+            <button class="chip" type="button" data-filter="terastal" aria-pressed="false">테라스탈</button>
+            <button class="chip" type="button" data-filter="mega" aria-pressed="false">MEGA</button>
+            <button class="chip" type="button" data-filter="etc" aria-pressed="false">클래식</button>
+          </div>
+          <div class="dex-grid" id="dexGrid" style="margin-top:12px"></div>
+          <div id="dexFeedSection" style="margin-top:18px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+              <div>
+                <h3 style="margin:0;font-size:14px;color:#e2e8f0">공식 도감 전체 카드 (스크롤하면 계속 이어져요)</h3>
+                <p style="margin:3px 0 0;font-size:11px;color:#94a3b8">포켓몬코리아 공식 카드 DB에서 최신순으로 불러옵니다. 카드를 누르면 4곳 시세를 바로 찾을 수 있어요.</p>
+              </div>
+              <span class="pill" id="dexFeedCount">0장 로드</span>
+            </div>
+            <div class="dex-grid" id="dexFeedGrid"></div>
+            <div id="dexFeedSentinel" style="padding:14px 0;text-align:center">
+              <button class="btn" type="button" id="dexFeedMore" style="padding:9px 16px;font-size:12px">공식 카드 더 불러오기</button>
+              <div id="dexFeedMsg" style="font-size:11px;color:#94a3b8;margin-top:6px"></div>
+            </div>
+          </div>
+          <p class="fine" id="dexFine">※ 시세는 2026-12-20 KST 조사 시점의 각 플랫폼 최저가/최저 호가이며 실시간으로 변동될 수 있습니다. <b>한판 가격</b>은 번개장터·KREAM(한글판/국내판 우선) 기준, <b>일판 가격</b>은 스니덩·메루카리(일본판, JPY→KRW 환산) 기준으로 판본이 달라 가격이 다르기 때문에 섞지 않고 따로 표시합니다. <b>등급 시세</b>는 SnapHolo(한국판/일본판)와 PriceCharting(일본판)에서 확인된 값만 표기하며, 확인되지 않은 항목은 지어내지 않고 ‘미확인’으로 남깁니다. 카드를 누르면 RAW·PSA 10·BRG 10 비교와 출처를 볼 수 있어요.</p>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 2: 자판기 레이더 ================= -->
+      <section class="view" id="view-radar" aria-label="자판기 스토어 레이더">
+        <div class="panel">
+          <h2><span class="tag">RADAR · 02</span>자판기 · 스토어 레이더</h2>
+          <p class="sub">한국 포켓몬카드 공식 자판기 <b>178곳 전체</b>와 공식 인증 카드샵 <b>16곳 전체</b>(총 194곳)를 시·도별로 모았어요. 목록에서 하나를 탭하면 아래 지도 핀이 그곳으로 이동해요! <span class="mono">(출처: 포켓몬코리아 공식 안내)</span></p>
+          <div class="chip-row" id="placeFilter" aria-label="지역 필터" style="margin-top:6px"></div>
+          <div class="chip-row" id="placeType" aria-label="종류 필터">
+            <button class="chip" type="button" data-pt="all" aria-pressed="true">전체</button>
+            <button class="chip" type="button" data-pt="vending" aria-pressed="false">자판기 178</button>
+            <button class="chip" type="button" data-pt="shop" aria-pressed="false">공식 카드샵 16</button>
+          </div>
+          <div class="place-count" id="placeCount"></div>
+        </div>
+
+        <div class="radar-layout">
+          <div class="place-list-wrap">
+            <ul class="place-list" id="placeList" style="list-style:none;margin:0;padding:0"></ul>
+            <p class="fine">※ 자판기 재고는 공식 페이지에서 제공하지 않습니다. 방문 전 포켓몬코리아 공식 자판기 안내 페이지에서 설치 여부를 다시 확인하세요. 현금 결제가 안 되는 곳이 많으니 카드 준비는 필수! 좌표가 없는 일부 카드샵은 주소·매장명으로 Google 지도 검색 링크를 제공합니다.</p>
+          </div>
+
+          <section class="map-panel" aria-label="선택한 장소 지도">
+            <div class="map-info" id="mapInfo">
+              <h3 id="mapName">장소를 선택해 주세요</h3>
+              <div class="addr" id="mapAddr">목록에서 자판기나 카드샵을 탭하면 여기에 주소가 표시됩니다.</div>
+              <div class="note" id="mapNote"></div>
+            </div>
+            <div class="map-frame-wrap">
+              <!-- 단일 지도 핀: 탭할 때 이 iframe 의 src 만 바꿉니다 (OpenStreetMap 임베드 — API 키 불필요) -->
+              <iframe id="placeMap" src="" style="width:100%;height:260px;border:0" loading="lazy" title="선택한 장소 위치 지도"></iframe>
+              <div class="map-nocoord" id="mapNoCoord">이 장소는 좌표가 제공되지 않아 지도를 표시할 수 없어요. 아래 ‘지도 앱으로 열기’로 Google 지도에서 확인하세요.</div>
+            </div>
+            <div class="map-actions">
+              <a class="btn primary" id="mapLink" href="#" target="_blank" rel="noopener">지도 앱으로 열기</a>
+            </div>
+            <p class="fine" id="mapEmpty">지도는 OpenStreetMap 임베드로 표시합니다. 지도가 차단된 환경에서는 위 주소와 ‘지도 앱으로 열기’ 링크를 이용해 주세요. 지도는 두 손가락으로 움직이고, 한 손가락은 페이지 스크롤이에요.</p>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: 팩까기 & 내 도감 ================= -->
+      <section class="view" id="view-pack" aria-label="팩까기와 내 도감">
+        <div class="panel" style="padding-bottom:10px">
+          <div class="seg" role="tablist" aria-label="팩까기 / 내 도감">
+            <button class="segbtn" id="segPack" type="button" role="tab" aria-selected="true">팩 까기</button>
+            <button class="segbtn" id="segBook" type="button" role="tab" aria-selected="false">내 도감</button>
+          </div>
+        </div>
+
+        <!-- 팩까기 -->
+        <div id="packPanel">
+          <div class="panel">
+            <h2><span class="tag">PACK · 03</span>매일 온라인 카드팩 까기</h2>
+            <p class="sub">하루 3회 무료 <b>오늘의 정식 팩</b>은 내 도감에 영구 저장되고, <b>연습 시뮬레이터</b>는 횟수 제한 없이 기록과 분리해서 즐길 수 있어요! 클래식 3종 + <b>MEGA 시리즈 10종</b> + <b>소드&amp;실드 스페셜 2종</b>까지 15종!</p>
+            <div class="mode-row">
+              <button class="mode-opt" type="button" id="modeDaily" aria-pressed="true">
+                <b>오늘의 정식 팩 <span class="badge ok">1일 3회</span></b>
+                <span id="dailyStatus">오늘의 팩 상태를 불러오는 중…</span>
+              </button>
+              <button class="mode-opt" type="button" id="modePractice" aria-pressed="false">
+                <b>연습 시뮬레이터 <span class="badge new">무제한</span></b>
+                <span>도감 기록과 분리 · 원하는 팩을 마음껏!</span>
+              </button>
+            </div>
+            <div class="pack-row" id="packRow"></div>
+            <div class="prob-wrap">
+              <button class="btn small" type="button" id="probToggle" aria-expanded="false" aria-controls="probPanel">출현 카드 & 확률표 보기</button>
+              <div class="prob-panel" id="probPanel" hidden></div>
+            </div>
+            <div class="stage" id="packStage">
+              <p class="stage-hint" id="stageHint">팩을 고르고 아래 카드팩을 탭하면 봉인이 찢어져요!</p>
+              <button class="booster" id="booster" type="button" aria-label="선택한 카드팩 찢기">
+                <img id="boosterImg" class="packimg" alt="" hidden>
+                <span class="crimp"></span>
+                <span class="body">
+                  <span class="pk-ball" aria-hidden="true"></span>
+                  <span class="pk-logo" id="boosterName">포켓몬 카드 151</span>
+                  <span class="pk-sub" id="boosterCode">SV2a · 5 CARDS</span>
+                </span>
+                <span class="crimp bot"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 내 도감 -->
+        <div id="bookPanel" style="display:none">
+          <div class="panel">
+            <h2><span class="tag">MY DEX</span>내 도감</h2>
+            <p class="sub" id="bookSub">뽑은 카드는 여기에 차곡차곡 쌓여요. 카드 1장을 누르면 상세 정보를 볼 수 있어요.</p>
+            <div class="stats-grid" style="margin-top:10px">
+              <div class="stat-card"><div class="k">수집률</div><div class="v" id="statUnique">0 <small>/ 210</small></div></div>
+              <div class="stat-card"><div class="k">보유 카드 추정 총액</div><div class="v" id="statValue">0원</div></div>
+              <div class="stat-card"><div class="k">총 보유 장수</div><div class="v" id="statQty">0<small>장</small></div></div>
+              <div class="stat-card"><div class="k">연습 시뮬레이터</div><div class="v" id="statPractice">0<small>회</small></div></div>
+            </div>
+            <div class="progress" aria-label="도감 수집 진행률">
+              <div class="bar"><div class="fill" id="bookFill"></div></div>
+              <div class="lbl"><span id="bookPctLbl">0%</span><span id="bookToday">오늘의 정식 팩: -</span></div>
+            </div>
+            <div class="history" id="bookHistory"></div>
+          </div>
+          <div class="panel">
+            <h3 id="bookTitle" style="font-family:Galmuri11,Pretendard,sans-serif;font-size:16px;color:#fff">도감 카드 (210종)</h3>
+            <p class="sub">어두운 실루엣은 아직 못 얻은 카드예요. 정식 팩을 열어 도감을 완성해 보세요!</p>
+            <div class="chip-row" id="bookFilter" style="margin-top:8px" aria-label="내 도감 필터">
+              <button class="chip" type="button" data-bf="all" aria-pressed="true">전체</button>
+              <button class="chip" type="button" data-bf="owned" aria-pressed="false">보유만</button>
+              <button class="chip" type="button" data-bf="locked" aria-pressed="false">미보유만</button>
+              <button class="chip" type="button" data-bf="value" aria-pressed="false">고가순</button>
+            </div>
+            <div class="collection-grid" id="collectionGrid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="pokedex-footer">
+      <span>포켓몬 카드 도감 · 비공식 팬메이드 시세·도감 정보 사이트 (포켓몬코리아·닌텐도와 무관)</span>
+      <a href="privacy">개인정보처리방침</a>
+    </footer>
+  </div>
+</div>
+
+<!-- 하단 고정 도크: 탭 내비게이션 + 광고 슬롯 -->
+<div class="bottom-dock" id="bottomDock">
+  <div class="dock-inner">
+    <nav class="tabbar" role="tablist" aria-label="주요 메뉴">
+      <button class="tabbtn" id="tab-dex" type="button" role="tab" aria-selected="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="12" r="2.5"/><path d="M14 9h4M14 13h4M14 17h3"/></svg>
+        <span>시세 도감</span>
+      </button>
+      <button class="tabbtn" id="tab-radar" type="button" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span>자판기 레이더</span>
+      </button>
+      <button class="tabbtn" id="tab-pack" type="button" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6"/><circle cx="12" cy="16" r="2"/></svg>
+        <span>팩까기·도감</span>
+      </button>
+    </nav>
+
+    <!-- ============================================================================
+         [하단 고정 광고 배너 슬롯]  모바일 320x50 / PC(760px 이상) 728x90
+         미니앱 샌드박스는 외부 스크립트(AdSense/AdFit)를 차단하므로 지금은 외부 코드
+         없이 아래 .ad-placeholder 만 렌더링합니다.
+         (보안/검증 규칙상 이 주석 안의 태그는 &lt; &gt; 로 적어 두었습니다.
+          실제 배포 시에는 &lt; &gt; 를 꺾쇠로 되돌려 그대로 붙여 넣으세요.)
+
+         ▶ 외부 웹 배포 시: .ad-placeholder 를 지우고 이 자리에 아래 중 하나를 넣으세요.
+
+         (A) Google AdSense — 반응형(모바일 320x50 / PC 728x90 자동)
+             &lt;ins class="adsbygoogle" style="display:block;width:100%;height:100%"
+                  data-ad-client="ca-pub-여기에_발급_ID"
+                  data-ad-slot="여기에_광고단위_ID"
+                  data-full-width-responsive="true"&gt;&lt;/ins&gt;
+             &lt;script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-여기에_발급_ID"
+                     crossorigin="anonymous"&gt;&lt;/script&gt;
+             &lt;script&gt;(adsbygoogle = window.adsbygoogle || []).push({});&lt;/script&gt;
+
+         (B) Kakao AdFit — 모바일 320x50 / PC 728x90 (뷰포트별로 단위를 따로 넣을 때)
+             모바일용:
+             &lt;ins class="kakao_ad_area" style="display:none"
+                  data-ad-unit="DAN-여기에_모바일_광고단위"
+                  data-ad-width="320" data-ad-height="50"&gt;&lt;/ins&gt;
+             PC용 (CSS @media(min-width:760px)에서 표시 전환):
+             &lt;ins class="kakao_ad_area pc-ad" style="display:none"
+                  data-ad-unit="DAN-여기에_PC_광고단위"
+                  data-ad-width="728" data-ad-height="90"&gt;&lt;/ins&gt;
+             &lt;script async type="text/javascript" src="//t1.kakaocdn.net/kas/static/adfit.js"&gt;&lt;/script&gt;
+         ============================================================================ -->
+    <div class="ad-slot" id="adSlot" aria-label="광고 배너 슬롯">
+      <div class="ad-placeholder">AD SLOT · 포켓몬카드 도감 웹 배포 시 AdSense / AdFit 연동 영역</div>
+    </div>
+  </div>
+</div>
+
+<!-- 카드 상세 모달 -->
+<div class="modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-bg" id="modalBg"></div>
+  <div class="sheet" id="modalSheet"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const round100 = (n) => {
+    if (n == null) return null;
+    const v = Number(n);
+    if (!isFinite(v)) return null;
+    return Math.abs(v) < 100 ? Math.round(v) : Math.round(v / 100) * 100;
+  };
+  const fmtKRW = (n) => (n == null ? "—" : round100(n).toLocaleString("ko-KR") + "원");
+  const fmtShort = (n) => {
+    if (n == null) return "—";
+    const v = round100(n);
+    if (v >= 100000000) return (v/100000000).toFixed(1).replace(/\.0$/,"") + "억";
+    if (v >= 10000) return (v/10000).toFixed(1).replace(/\.0$/,"") + "만";
+    return v.toLocaleString("ko-KR");
+  };
+  const fmtJPY = (n) => n == null ? "—" : "¥" + Number(n).toLocaleString("ja-JP");
+
+  const state = {
+    data: null,
+    tab: "dex",
+    placeFilter: "all",
+    placeId: null,
+    dexFilter: "all",
+    dexSort: "low",
+    dexQuery: "",
+    probOpen: false,
+    placeType: "all",
+    sub: "pack",
+    mode: "daily",
+    packId: null,
+    bookFilter: "all",
+    collection: null,
+    collectionError: false,
+    catalogError: false,
+    busy: false,
+    booting: false,
+    lastDraw: null,
+  };
+
+  function toast(msg){
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2400);
+  }
+  function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : v; }catch(e){ return d; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+
+  /* ------------------------------------------------------------ 데이터 로드 */
+  function showBootError(msg){
+    const grid = $("dexGrid");
+    if (!grid) return;
+    grid.innerHTML = '<div class="notice">' + esc(msg || "서버에 연결하지 못해 도감 데이터를 불러오지 못했어요.") +
+      ' 잠시 후 다시 시도해 주세요.<br><button class="btn small primary" type="button" id="bootRetryBtn" style="margin-top:8px">다시 불러오기</button></div>';
+    const btn = $("bootRetryBtn");
+    if (btn) btn.addEventListener("click", () => {
+      grid.innerHTML = '<div class="notice">도감 데이터를 다시 불러오는 중…</div>';
+      boot();
+    });
+    const meta = $("dexMeta"); if (meta) meta.textContent = "서버 연결 대기 중";
+    const hint = $("stageHint"); if (hint) hint.textContent = "서버에 연결되면 팩을 고를 수 있어요.";
+    const dc = $("dateChip"); if (dc && !String(dc.textContent || "").trim().match(/^\d{4}-/)) dc.textContent = "연결 대기";
+  }
+
+  async function boot(){
+    if (state.booting) return;
+    state.booting = true;
+    try {
+      // 일반 웹 배포에서는 window.initialData 가 없다 → 항상 fetch("api/load") 로 부팅한다.
+      state.data = window.initialData || null;
+      if (!state.data) {
+        try {
+          const r = await fetch("api/load", {cache:"no-store"});
+          if (r.ok) state.data = await r.json();
+        } catch(e) {}
+      }
+      if (!state.data || !Array.isArray(state.data.cards) || !state.data.cards.length) {
+        state.data = null;
+        showBootError();
+        return;
+      }
+      state.packId = state.data.daily_pack_id;
+      const savedMode = lsGet("px_mode", "daily"); if (savedMode === "daily" || savedMode === "practice") state.mode = savedMode;
+      const savedSub = lsGet("px_sub", "pack"); if (savedSub === "pack" || savedSub === "book") state.sub = savedSub;
+      const savedPack = lsGet("px_pack", null); if (savedPack && state.data.packs.some(p => p.id === savedPack)) state.packId = savedPack;
+      if (state.mode === "daily") state.packId = state.data.daily_pack_id;
+
+      $("dateChip").textContent = state.data.server_date || "";
+      $("dexMeta").textContent = "조사 기준 " + state.data.checked_at + " · 환율 " + state.data.fx_jpy_krw + "원/¥";
+      renderDex();
+      renderPlaces();
+      renderPackOptions();
+      renderBooster();
+      applyTab(state.tab, true);
+      applySub(state.sub, true);
+      applyMode(state.mode, true);
+      loadCollection();
+      if (state.data.cards_partial || state.data.places_partial || state.data.pool_partial || state.data.packs_detail === false) loadFullCatalog();
+      setupOfficialFeed();
+    } finally {
+      state.booting = false;
+    }
+  }
+
+  /* ------------------------------------------------------------ 공식 도감 무한 스크롤 */
+  const feedState = { offset: 0, loading: false, hasMore: true, items: [], observer: null, inited: false };
+
+  function setupOfficialFeed(){
+    const btn = $("dexFeedMore");
+    const sent = $("dexFeedSentinel");
+    const grid = $("dexFeedGrid");
+    if (!btn || !sent || !grid || feedState.inited) return;
+    feedState.inited = true;
+    btn.addEventListener("click", () => loadOfficialFeed());
+    grid.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-feed-idx]");
+      if (!b) return;
+      const item = feedState.items[Number(b.getAttribute("data-feed-idx"))];
+      if (item) openFeedCardModal(item);
+    });
+    if ("IntersectionObserver" in window) {
+      feedState.observer = new IntersectionObserver((entries) => {
+        if (entries.some(en => en.isIntersecting) && state.tab === "dex" && !feedState.loading && feedState.hasMore) {
+          loadOfficialFeed();
+        }
+      }, { rootMargin: "320px 0px" });
+      feedState.observer.observe(sent);
+    }
+    loadOfficialFeed();
+  }
+
+  async function loadOfficialFeed(){
+    if (feedState.loading || !feedState.hasMore) return;
+    feedState.loading = true;
+    const btn = $("dexFeedMore");
+    const msg = $("dexFeedMsg");
+    if (btn) { btn.disabled = true; btn.textContent = "공식 도감 불러오는 중…"; }
+    try {
+      const r = await fetch("api/official-feed?offset=" + feedState.offset, {cache:"no-store"});
+      const d = await r.json();
+      if (d && d.ok && Array.isArray(d.items) && d.items.length) {
+        const startIdx = feedState.items.length;
+        feedState.items.push(...d.items);
+        feedState.offset = d.next_offset || (feedState.offset + d.items.length);
+        feedState.hasMore = !!d.has_more;
+        const grid = $("dexFeedGrid");
+        const html = d.items.map((it, idx) => `
+          <button class="dex-card" type="button" data-feed-idx="${startIdx + idx}" aria-label="${esc(it.name)} 공식 카드 보기">
+            <span class="imgwrap">
+              ${it.img ? `<img src="api/cardimg?u=${encodeURIComponent(it.img)}" alt="${esc(it.name)}" loading="lazy" style="width:100%;height:100%;object-fit:contain">` : `<span class="noimg">NO IMG</span>`}
+              ${it.rarity ? `<span class="rarity ${RARITY_CLASS(it.rarity)}">${esc(it.rarity)}</span>` : ""}
+            </span>
+            <h3>${esc(it.name)}<span class="num">${esc(it.number || "")}</span></h3>
+            <div class="setname">${esc(it.set || "포켓몬코리아 공식 도감")}</div>
+            <div class="best"><span class="lbl">공식DB</span><strong>시세 찾기 ↗</strong></div>
+          </button>`).join("");
+        grid.insertAdjacentHTML("beforeend", html);
+        const cnt = $("dexFeedCount");
+        if (cnt) cnt.textContent = feedState.items.length + "장 로드";
+        if (msg) msg.textContent = feedState.hasMore ? "아래로 스크롤하면 다음 카드가 자동으로 이어집니다." : "마지막 카드까지 모두 불러왔습니다.";
+      } else {
+        feedState.hasMore = false;
+        if (msg) msg.textContent = (d && d.message) ? d.message : "더 이상 불러올 공식 카드가 없습니다.";
+      }
+    } catch(e) {
+      if (msg) msg.textContent = "공식 도감 피드 연결에 잠시 문제가 있었어요. 버튼으로 다시 시도해 주세요.";
+    } finally {
+      feedState.loading = false;
+      if (btn) {
+        btn.disabled = !feedState.hasMore;
+        btn.textContent = feedState.hasMore ? "공식 카드 더 불러오기" : "전체 로드 완료";
+      }
+    }
+  }
+
+  function openFeedCardModal(it){
+    const links = it.links || {};
+    $("modalSheet").innerHTML = `
+      <button class="sheet-close" type="button" id="modalClose" aria-label="닫기">✕</button>
+      <div class="card-detail-top">
+        <div class="pic">${it.img ? `<img src="api/cardimg?u=${encodeURIComponent(it.img)}" alt="${esc(it.name)}" style="width:100%;height:100%;object-fit:contain">` : ""}</div>
+        <div class="meta">
+          <h3 id="modalTitle">${esc(it.name)}</h3>
+          <div class="badges">
+            <span class="pill">${esc(it.set || "공식 도감")}</span>
+            ${it.number ? `<span class="pill mono">${esc(it.number)}</span>` : ""}
+            ${it.rarity ? `<span class="pill">${esc(it.rarity)}</span>` : ""}
+          </div>
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">
+            <button class="btn primary" type="button" id="feedLivePriceBtn" style="font-size:12px;padding:7px 12px">실시간 스니덩·시세 조회</button>
+            ${it.detail_url ? `<a class="btn" href="${esc(it.detail_url)}" target="_blank" rel="noopener" style="font-size:12px;padding:7px 12px">공식 도감 ↗</a>` : ""}
+          </div>
+        </div>
+      </div>
+      <div id="feedLivePriceBox" style="margin-top:12px"></div>
+      <div class="price-rows" style="margin-top:12px">
+        ${links.bunjang ? `<a class="prow" href="${esc(links.bunjang)}" target="_blank" rel="noopener"><div><b>번개장터 검색</b><span>최근 판매완료 매물 보기</span></div><strong>열기 ↗</strong></a>` : ""}
+        ${links.kream ? `<a class="prow" href="${esc(links.kream)}" target="_blank" rel="noopener"><div><b>KREAM 검색</b><span>크림 시세·매물 바로 보기</span></div><strong>열기 ↗</strong></a>` : ""}
+        ${links.snkrdunk ? `<a class="prow" href="${esc(links.snkrdunk)}" target="_blank" rel="noopener"><div><b>SNKRDUNK 검색</b><span>스니덩 일본판 시세 보기</span></div><strong>열기 ↗</strong></a>` : ""}
+        ${links.mercari ? `<a class="prow" href="${esc(links.mercari)}" target="_blank" rel="noopener"><div><b>메루카리 검색</b><span>일본 메루카리 매물 보기</span></div><strong>열기 ↗</strong></a>` : ""}
+      </div>`;
+    $("cardModal").classList.add("open");
+    $("modalClose").addEventListener("click", closeModal);
+    const liveBtn = $("feedLivePriceBtn");
+    if (liveBtn) {
+      liveBtn.addEventListener("click", async () => {
+        const box = $("feedLivePriceBox");
+        liveBtn.disabled = true;
+        liveBtn.textContent = "조회 중…";
+        try {
+          const r = await fetch("api/price?q=" + encodeURIComponent(it.name + " " + (it.number || "")), {cache:"no-store"});
+          const d = await r.json();
+          const live = d.live || {};
+          const snk = d.snkrdunk || {};
+          const parts = [];
+          if (live.ok && live.listings && live.listings.length) {
+            parts.push(`🇰🇷 번개장터 ${live.listings.length}건 · 최저 ${fmtShort(live.min_price)}원`);
+          }
+          if (snk.ok && snk.items && snk.items.length) {
+            const minKrw = snk.items[0].krw;
+            parts.push(`🇯🇵 스니덩 ${snk.items.length}건 · 최저 ${minKrw ? fmtShort(minKrw) + "원" : ("¥" + snk.items[0].price)}`);
+          }
+          if (parts.length) {
+            box.innerHTML = `<div class="notice">${parts.join("<br>")}</div>`;
+          } else {
+            box.innerHTML = `<div class="notice">실시간 자동 매칭이 없어 아래 플랫폼 링크로 바로 확인해 보세요.</div>`;
+          }
+        } catch(e) {
+          box.innerHTML = `<div class="notice">시세 조회 중 오류가 발생했어요.</div>`;
+        } finally {
+          liveBtn.disabled = false;
+          liveBtn.textContent = "실시간 스니덩·시세 조회";
+        }
+      });
+    }
+  }
+
+  async function loadFullCatalog(){
+    try {
+      const r = await fetch("api/catalog", {cache:"no-store"});
+      if (!r.ok) return;
+      const full = await r.json();
+      if (Array.isArray(full.cards) && full.cards.length) {
+        state.data.cards = full.cards;
+        state.data.cards_partial = false;
+        renderDex();
+      }
+      if (Array.isArray(full.places) && full.places.length) {
+        state.data.places = full.places;
+        state.data.places_partial = false;
+        renderPlaces();
+      }
+      if (Array.isArray(full.pool) && full.pool.length) {
+        state.data.pool = full.pool;
+        state.data.pool_partial = false;
+        if (full.pool_total) state.data.pool_total = full.pool_total;
+      }
+      if (Array.isArray(full.packs) && full.packs.length) {
+        state.data.packs = full.packs;
+        state.data.packs_detail = true;
+        if (full.daily_pack_id) state.data.daily_pack_id = full.daily_pack_id;
+        if (full.atlas) state.data.atlas = full.atlas;
+        state.catalogError = false;
+        renderPackOptions(); renderBooster(); renderBook(); updateDailyStatus();
+      }
+    } catch(e) {
+      state.catalogError = true;
+      if (state.probOpen) renderProbPanel();
+    }
+  }
+
+  async function loadCollection(){
+    try {
+      const r = await fetch("api/collection", {cache:"no-store"});
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      state.collection = await r.json();
+      state.collectionError = false;
+    } catch(e) {
+      // 보기 전용 링크 등 백엔드에 닿지 못할 때: localStorage 에 쌓인 기록으로 도감을 그린다.
+      state.collectionError = true;
+      const day = state.data.server_date;
+      const owned = [];
+      let totalQty = 0, totalVal = 0;
+      state.data.pool.forEach(c => {
+        const q = parseInt(lsGet("px_owned_" + c.id, "0"), 10) || 0;
+        if (q > 0) {
+          const v = q * c.est_price_krw;
+          totalQty += q; totalVal += v;
+          owned.push({id:c.id, name:c.name, number:c.number, rarity:c.rarity, image:c.image, qty:q, est_price_krw:c.est_price_krw, value_krw:v, first_at:"", last_at:""});
+        }
+      });
+      state.collection = {
+        unique_count: owned.length, pool_total: state.data.pool_total, total_qty: totalQty,
+        total_value_krw: totalVal, owned, history: [],
+        practice_count: parseInt(lsGet("px_practice_opens", "0"), 10) || 0,
+        today: day, today_daily_opened: lsGet("px_lastDaily", "").indexOf(day + "|") === 0
+      };
+    }
+    renderBook();
+    renderPackOptions();
+    updateDailyStatus();
+  }
+
+  /* ------------------------------------------------------------ 탭 전환 */
+  function applyTab(tab, silent){
+    state.tab = tab;
+    ["dex","radar","pack"].forEach(t => {
+      $("view-" + t).classList.toggle("active", t === tab);
+      $("tab-" + t).setAttribute("aria-selected", t === tab ? "true" : "false");
+    });
+    if (!silent) window.scrollTo({top:0, behavior:"smooth"});
+  }
+  $("tab-dex").addEventListener("click", () => applyTab("dex"));
+  $("tab-radar").addEventListener("click", () => { applyTab("radar"); if (!state.placeId) selectPlace(state.data.places[0], true); });
+  $("tab-pack").addEventListener("click", () => applyTab("pack"));
+
+  function applySub(sub, silent){
+    state.sub = sub;
+    $("packPanel").style.display = sub === "pack" ? "" : "none";
+    $("bookPanel").style.display = sub === "book" ? "" : "none";
+    $("segPack").setAttribute("aria-selected", sub === "pack" ? "true" : "false");
+    $("segBook").setAttribute("aria-selected", sub === "book" ? "true" : "false");
+    if (!silent && sub === "book") { loadCollection(); }
+  }
+  $("segPack").addEventListener("click", () => { lsSet("px_sub","pack"); applySub("pack"); });
+  $("segBook").addEventListener("click", () => { lsSet("px_sub","book"); applySub("book"); });
+
+  /* ------------------------------------------------------------ 시세 도감 */
+  const RARITY_CLASS = (r) => {
+    const raw = String(r || "").toUpperCase();
+    if (raw.indexOf("30") === 0) return "30th";
+    const t = raw.split(/[^A-Z]/).filter(Boolean).pop() || "";
+    return "r-" + t;
+  };
+  function filteredDex(){
+    const cards = state.data.cards.slice();
+    const f = state.dexFilter;
+    const q = state.dexQuery.trim().toLowerCase().replace(/\s+/g, "");
+    const hit = (c) => {
+      const r = String(c.rarity || "").toUpperCase();
+      const set = String(c.set || "");
+      const mirror = r.includes("MIR") || /마스터볼/.test(c.name);
+      const pass = f === "all" ? true
+        : f === "sar" ? ["SAR","SA","MUR","MA"].includes(r)
+        : f === "ar" ? r === "AR"
+        : f === "mirror" ? mirror
+        : f === "srur" ? ["SR","UR","HR"].includes(r)
+        : f === "promo" ? (r.includes("프로모") || set.includes("프로모") || /프로모/.test(c.name))
+        : f === "151" ? set.includes("151")
+        : f === "terastal" ? set.includes("테라스탈")
+        : f === "mega" ? (set.includes("MEGA") || set.includes("30th"))
+        : f === "etc" ? !(set.includes("151") || set.includes("테라스탈") || set.includes("MEGA") || set.includes("30th") || r.includes("프로모") || set.includes("프로모")) : true;
+      if (!pass) return false;
+      if (!q) return true;
+      const hay = [c.name, c.card_name, c.number, c.set, c.rarity, (c.aliases || []).join(" ")].join(" ").toLowerCase().replace(/\s+/g, "");
+      return hay.includes(q);
+    };
+    const out = cards.filter(hit);
+    const lowVal = (v) => (v == null ? 1e15 : v);
+    const highVal = (v) => (v == null ? -1 : v);
+    const krV = (c) => { const b = krLowest(c); return b ? b[1] : null; };
+    const jpV = (c) => { const b = jpLowest(c); return b ? b[1] : null; };
+    if (state.dexSort === "low") out.sort((a,b) => lowVal(a.lowest_krw) - lowVal(b.lowest_krw));
+    else if (state.dexSort === "high") out.sort((a,b) => highVal(b.lowest_krw) - highVal(a.lowest_krw));
+    else if (state.dexSort === "kr_low") out.sort((a,b) => lowVal(krV(a)) - lowVal(krV(b)));
+    else if (state.dexSort === "kr_high") out.sort((a,b) => highVal(krV(b)) - highVal(krV(a)));
+    else if (state.dexSort === "jp_low") out.sort((a,b) => lowVal(jpV(a)) - lowVal(jpV(b)));
+    else if (state.dexSort === "jp_high") out.sort((a,b) => highVal(jpV(b)) - highVal(jpV(a)));
+    else if (state.dexSort === "psa_low") out.sort((a,b) => lowVal(a.psa10_krw) - lowVal(b.psa10_krw));
+    else if (state.dexSort === "psa_high") out.sort((a,b) => highVal(b.psa10_krw) - highVal(a.psa10_krw));
+    else out.sort((a,b) => a.name.localeCompare(b.name, "ko"));
+    return out;
+  }
+  function lowestPlatform(c){
+    const arr = [
+      ["번개장터", c.prices.bunjang.krw],
+      ["KREAM", c.prices.kream.krw],
+      ["스니덩", c.prices.snkrdunk.krw],
+      ["메루카리", c.prices.mercari.krw],
+    ];
+    let best = null;
+    for (const a of arr) if (a[1] != null && (best === null || a[1] < best[1])) best = a;
+    return best ? best[0] : "";
+  }
+  function atlasHTML(c, cls){
+    const col = c.pos % 5, row = Math.floor(c.pos / 5);
+    return `<span class="atlas ${cls || ""}" role="img" aria-label="${esc(c.card_name || c.name)} ${esc(c.number)} 카드 이미지" style="--c:${col};--r:${row};background-image:url('${esc(c.atlas)}')"></span>`;
+  }
+  // 팩 카드풀 카드 이미지: 아틀라스(atlas+pos)면 atlasHTML, 개별 jpg(image)면 <img>
+  function poolImgHTML(c, cls, lazy){
+    if (c.atlas != null && c.pos != null) return atlasHTML(c, cls);
+    if (c.image) return `<img${cls ? ` class="${cls}"` : ""} src="${esc(c.image)}" alt="${esc(c.name)} ${esc(c.number)}"${lazy ? ' loading="lazy" decoding="async"' : ""}>`;
+    return `<span class="noimg">NO IMG</span>`;
+  }
+  // 한판(번개장터·KREAM) / 일판(스니덩·메루카리) 최저가 분리
+  function krLowest(c){
+    const arr = [["번개장터", c.prices.bunjang.krw], ["KREAM", c.prices.kream.krw]];
+    let best = null;
+    for (const a of arr) if (a[1] != null && (best === null || a[1] < best[1])) best = a;
+    return best;
+  }
+  function jpLowest(c){
+    const arr = [["스니덩", c.prices.snkrdunk.krw], ["메루카리", c.prices.mercari.krw]];
+    let best = null;
+    for (const a of arr) if (a[1] != null && (best === null || a[1] < best[1])) best = a;
+    return best;
+  }
+  function linkFor(c, plat){
+    const v = c.prices && c.prices[plat];
+    if (!v) return "#";
+    if (v.link || v.url) return v.link || v.url;
+    const q = encodeURIComponent((c.name || "") + " " + (c.number || ""));
+    if (plat === "bunjang") return "https://m.bunjang.co.kr/search/products?q=" + q;
+    if (plat === "kream") return "https://kream.co.kr/search?keyword=" + encodeURIComponent(c.card_name || c.name || "");
+    if (plat === "snkrdunk") return "https://snkrdunk.com/search?keywords=" + q;
+    return "https://jp.mercari.com/search?keyword=" + q;
+  }
+  function gradeEditionFlag(e){ return e === "KR" ? "🇰🇷" : (e ? "🇯🇵" : ""); }
+  function gradeEditionText(e){
+    if (e === "KR") return "한국판 기준";
+    if (e === "JP") return "일본판 기준";
+    if (e === "JP_PC") return "일본판 · PriceCharting(USD 환산)";
+    return "";
+  }
+  function gradeSourceText(c){
+    if (c.grade_source === "PriceCharting") return "PriceCharting · 일본판 (USD→₩ 환산)";
+    const src = c.grade_source || "SnapHolo";
+    return src + (gradeEditionText(c.grade_edition) ? " · " + gradeEditionText(c.grade_edition) : "");
+  }
+  function rawReference(c){
+    if (c.grade_edition === "KR") return krLowest(c);
+    return jpLowest(c) || krLowest(c);
+  }
+  function premiumInfo(grade, ref){
+    if (grade == null || !ref || ref[1] == null || ref[1] <= 0) return null;
+    const ratio = grade / ref[1];
+    return {ratio: ratio, pct: Math.round((ratio - 1) * 100), diff: grade - ref[1]};
+  }
+  function premiumText(pr){
+    if (!pr) return "";
+    const sign = pr.pct > 0 ? "+" : "";
+    const ds = pr.diff >= 0 ? "+" : "-";
+    return "RAW 대비 ×" + pr.ratio.toFixed(2) + " · " + ds + fmtShort(Math.abs(pr.diff)) + "원 (" + sign + pr.pct + "%)";
+  }
+  function renderDex(){
+    const list = filteredDex();
+    const grid = $("dexGrid");
+    grid.innerHTML = list.map(c => {
+      const p = c.prices;
+      const kr = krLowest(c), jp = jpLowest(c);
+      const ed = c.grade_edition || "";
+      const mini = [
+        ["번장", p.bunjang && p.bunjang.krw, "kr", false],
+        ["크림", p.kream && p.kream.krw, "kr", false],
+        ["스니덩", p.snkrdunk && p.snkrdunk.jpy, "jp", true],
+        ["메루", p.mercari && p.mercari.krw, "jp", false],
+      ].filter(x => x[1] != null).map(x => `<div class="${x[2]}"><span>${x[0]}</span><b>${x[3] ? fmtJPY(x[1]) : fmtShort(x[1])}</b></div>`).join("");
+      return `
+      <button class="dex-card" type="button" data-card="${esc(c.id)}" aria-label="${esc(c.name)} 상세 시세 보기">
+        <span class="imgwrap">
+          ${atlasHTML(c)}
+          <span class="rarity ${RARITY_CLASS(c.rarity)}">${esc(c.rarity)}</span>
+        </span>
+        <h3>${esc(c.name)}<span class="num">${esc(c.number)}</span></h3>
+        <div class="setname">${esc(c.set)}</div>
+        <div class="best best-kr"><span class="lbl kr">🇰🇷 한판 최저</span>${kr ? `<strong>${fmtKRW(kr[1])}</strong><em>${esc(kr[0])}</em>` : `<strong class="na">미확인</strong>`}</div>
+        <div class="best best-jp"><span class="lbl jp">🇯🇵 일판 최저</span>${jp ? `<strong>${fmtKRW(jp[1])}</strong><em>${esc(jp[0])}</em>` : `<strong class="na">미확인</strong>`}</div>
+        <div class="grade-line">
+          ${c.psa10_krw != null ? `<span class="grade-badge psa-${ed === "KR" ? "kr" : "jp"}">PSA10<b>${fmtShort(c.psa10_krw)}원</b><i>${gradeEditionFlag(ed)}</i></span>` : ""}
+          ${c.brg10_krw != null ? `<span class="grade-badge brg">BRG10<b>${fmtShort(c.brg10_krw)}원</b></span>` : ""}
+        </div>
+        <div class="mini-prices">${mini || '<div class="none">플랫폼 시세 미확인</div>'}</div>
+      </button>`;
+    }).join("") || '<div class="notice">조건에 맞는 카드가 없어요. 필터를 바꾸거나 검색어를 지워 보세요.</div>';
+    const meta = $("dexMeta");
+    if (meta) meta.textContent = "조사 기준 " + state.data.checked_at + " · 환율 " + state.data.fx_jpy_krw + "원/¥ · PSA10·BRG10 등급 시세 포함 · " + list.length + " / " + state.data.cards.length + "종 표시";
+  }
+  $("dexGrid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-card]");
+    if (b) openCardModal(b.getAttribute("data-card"));
+  });
+  $("dexSort").addEventListener("change", (e) => { state.dexSort = e.target.value; renderDex(); });
+  $("dexFilter").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-filter]"); if (!b) return;
+    state.dexFilter = b.getAttribute("data-filter");
+    [...$("dexFilter").querySelectorAll("button")].forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    renderDex();
+  });
+  let dexQueryTimer = null;
+  $("dexQuery").addEventListener("input", (e) => {
+    clearTimeout(dexQueryTimer);
+    const v = e.target.value;
+    dexQueryTimer = setTimeout(() => { state.dexQuery = v; renderDex(); }, 120);
+  });
+  $("dexQueryClear").addEventListener("click", () => { $("dexQuery").value = ""; state.dexQuery = ""; renderDex(); });
+
+  function openCardModal(id){
+    const c = state.data.cards.find(x => x.id === id);
+    if (!c) return;
+    const p = c.prices;
+    const PLATS = {
+      bunjang: ["번개장터", "번개장터에서 보기"],
+      kream: ["KREAM (크림)", "KREAM에서 보기"],
+      snkrdunk: ["SNKRDUNK (스니덩)", "스니덩 상품 보기"],
+      mercari: ["메루카리", "메루카리에서 보기"],
+    };
+    const krBest = krLowest(c), jpBest = jpLowest(c);
+    const minKrKrw = krBest ? krBest[1] : null;
+    const minJpKrw = jpBest ? jpBest[1] : null;
+    const platRow = (key, bestVal) => {
+      const v = p[key] || {};
+      const meta = PLATS[key];
+      const isBest = bestVal != null && v.krw === bestVal;
+      const priceHtml = v.krw == null
+        ? `<span class="p-na">미확인</span>`
+        : `${fmtKRW(v.krw)}${key === "snkrdunk" && v.jpy != null ? `<small>${fmtJPY(v.jpy)} × ${esc(state.data.fx_jpy_krw || 8.33)}원</small>` : ""}`;
+      const link = linkFor(c, key);
+      const direct = /\/products\/|\/apparels\/|\/item\//.test(link);
+      const label = direct ? "최저 매물 바로보기" : meta[1];
+      return `<div class="pc-row ${isBest ? "best" : ""}">
+        <div class="pc-top"><span class="plat">${esc(meta[0])}</span><span class="price">${priceHtml}${isBest ? '<span class="lo">최저</span>' : ""}</span></div>
+        <div class="note">${esc(v.note || (v.krw == null ? "확인된 시세 없음" : ""))}</div>
+        <a href="${esc(link)}" target="_blank" rel="noopener">${esc(label)} ↗</a>
+      </div>`;
+    };
+    const krCard = `<section class="plat-card kr"><header>🇰🇷 한판 가격 <span>번개장터 · KREAM — 한글판/국내판 기준</span></header>${platRow("bunjang", minKrKrw)}${platRow("kream", minKrKrw)}</section>`;
+    const jpCard = `<section class="plat-card jp"><header>🇯🇵 일판 가격 <span>SNKRDUNK · 메루카리 — 일본판 기준(¥→₩ 환산)</span></header>${platRow("snkrdunk", minJpKrw)}${platRow("mercari", minJpKrw)}</section>`;
+    const ref = rawReference(c);
+    const psaPrem = premiumInfo(c.psa10_krw, ref);
+    const brgPrem = premiumInfo(c.brg10_krw, krBest);
+    const edFlag = gradeEditionFlag(c.grade_edition);
+    const offUrl = c.official_id ? "https://pokemoncard.co.kr/cards/detail/" + encodeURIComponent(c.official_id) : "";
+    const sourceLink = c.grade_url ? `<a class="src-link" href="${esc(c.grade_url)}" target="_blank" rel="noopener">${esc(c.grade_source || "출처")} 시세 원문 ↗</a>` : "";
+    $("modalSheet").innerHTML = `
+      <button class="sheet-close" type="button" id="modalClose" aria-label="닫기">✕</button>
+      <div class="card-detail-top">
+        <div class="pic">${atlasHTML(c)}</div>
+        <div class="meta">
+          <div class="dex-kicker">${esc(c.set)} <span class="mono">${esc(c.number)}</span></div>
+          <h3 id="modalTitle">${esc(c.name)}</h3>
+          <div class="badges">
+            <span class="pill r-pill">${esc(c.rarity)}</span>
+            <span class="pill kr-pill">🇰🇷 한판 최저 ${minKrKrw == null ? "미확인" : fmtKRW(minKrKrw)}</span>
+            <span class="pill jp-pill">🇯🇵 일판 최저 ${minJpKrw == null ? "미확인" : fmtKRW(minJpKrw)}</span>
+          </div>
+          <dl class="dex-facts">
+            <div><dt>세트</dt><dd>${esc(c.set || "—")}</dd></div>
+            <div><dt>카드번호</dt><dd class="mono">${esc(c.number || "—")}</dd></div>
+            <div><dt>레어도</dt><dd>${esc(c.rarity || "—")}</dd></div>
+            <div><dt>공식 도감</dt><dd>${offUrl ? `<a href="${esc(offUrl)}" target="_blank" rel="noopener">포켓몬코리아 공식 카드 상세 ↗</a>` : "링크 없음"}</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="sec-title">등급 시세 한눈에 비교 <span>RAW · PSA 10 · BRG 10</span></div>
+      <div class="grade-compare">
+        <div class="gc-box raw">
+          <div class="gc-k">RAW <small>미등급</small></div>
+          <div class="gc-v">${minKrKrw == null ? "<span class='p-na'>미확인</span>" : fmtKRW(minKrKrw)}</div>
+          <div class="gc-sub">🇰🇷 한판 최저${krBest ? " · " + esc(krBest[0]) : ""}</div>
+          <div class="gc-sub2">🇯🇵 일판 ${minJpKrw == null ? "미확인" : fmtKRW(minJpKrw)}${jpBest ? " · " + esc(jpBest[0]) : ""}</div>
+        </div>
+        <div class="gc-box psa">
+          <div class="gc-k">PSA 10 ${edFlag}</div>
+          <div class="gc-v">${c.psa10_krw == null ? "<span class='p-na'>미확인</span>" : fmtKRW(c.psa10_krw)}</div>
+          <div class="gc-sub">${esc(gradeSourceText(c))}${c.psa10_orig ? " · " + esc(c.psa10_orig) : ""}</div>
+          <div class="gc-prem">${psaPrem ? premiumText(psaPrem) : "비교할 RAW 기준가 없음"}</div>
+        </div>
+        <div class="gc-box brg">
+          <div class="gc-k">BRG 10 🇰🇷</div>
+          ${c.brg10_krw == null
+            ? `<div class="gc-v na">시세 없음</div><div class="gc-sub">아직 공개된 BRG 10 호가가 없어요</div>`
+            : `<div class="gc-v">${fmtKRW(c.brg10_krw)}</div><div class="gc-sub">한국판 기준 · SnapHolo</div><div class="gc-prem">${brgPrem ? premiumText(brgPrem) : "비교할 RAW 기준가 없음"}</div>`}
+        </div>
+      </div>
+      <div class="grade-meta">등급 시세 출처: ${esc(c.grade_source || "—")} · 2026-12-20 조회${sourceLink}${c.grade_edition === "JP" ? " · PSA 10은 일본판 기준" : c.grade_edition === "JP_PC" ? " · PSA 10은 PriceCharting 일본판(USD→₩ 환산)" : ""}</div>
+
+      <div class="sec-title">플랫폼별 최저가 비교 <span>한판 · 일판 판본 분리</span></div>
+      <div class="plat-compare">
+        ${krCard}
+        ${jpCard}
+      </div>
+      <p class="fine">조사 기준: ${esc(state.data.checked_at)} · 환율 1엔 = ${esc(state.data.fx_jpy_krw)}원 · 1달러 = 1,342.84원(메루카리·PriceCharting 환산), 번개장터 글로벌 USD는 1$ = 1,271.05원 환산. 🇰🇷 한판 = 번개장터(글로벌 번개장터 포함)·KREAM(한글판 우선, 미등재 시 일어판), 🇯🇵 일판 = 스니덩(일본판 최저 호가)·메루카리(일본판 최저 매물) 기준입니다. ‘미확인/시세 없음’은 확인되지 않은 값이며 지어내지 않습니다. 등급 시세는 SnapHolo(한국판/일본판)와 PriceCharting(일본판)에서 확인된 값만 표기합니다.</p>
+    `;
+    $("cardModal").classList.add("open");
+    $("modalClose").addEventListener("click", closeModal);
+  }
+  function closeModal(){ $("cardModal").classList.remove("open"); }
+  $("modalBg").addEventListener("click", closeModal);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+  /* ------------------------------------------------------------ 실시간 검색 */
+  async function runSearch(q){
+    q = (q || "").trim();
+    if (!q) { toast("검색어를 입력해 주세요!"); return; }
+    const box = $("searchResult");
+    box.innerHTML = `<div class="live-box"><header>번개장터 실시간 조회 중… <span class="badge ok">LIVE</span></header><p class="sub">"${esc(q)}" 검색 중 (최대 4초)</p></div>`;
+    $("searchBtn").disabled = true;
+    try {
+      const r = await fetch("api/price?q=" + encodeURIComponent(q), {cache:"no-store"});
+      const j = await r.json();
+      renderSearchResult(j);
+    } catch(e) {
+      box.innerHTML = `<div class="live-box"><header>검색 실패 <span class="badge fail">OFFLINE</span></header><p class="notice">검색 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.</p></div>`;
+    } finally {
+      $("searchBtn").disabled = false;
+    }
+  }
+  function renderSearchResult(j){
+    const box = $("searchResult");
+    const live = j.live || {};
+    let html = "";
+    if (live.ok) {
+      if (live.count > 0) {
+        html += `<div class="live-box"><header>번개장터 실시간 검색 · "${esc(j.query)}" <span class="badge ok">성공 ${live.count}건</span></header>
+          <div class="stat-row">
+            <span class="stat-pill">최저가 <strong>${fmtKRW(live.min_price)}</strong></span>
+            <span class="stat-pill">평균가 <strong>${fmtKRW(live.avg_price)}</strong></span>
+            <span class="stat-pill">중간값 <strong>${fmtKRW(live.median_price)}</strong></span>
+          </div>
+          ${live.listings.slice(0, 8).map(l => `<div class="listing"><span class="t">${esc(l.title)}</span><span class="p">${fmtKRW(l.price)}</span><a href="${esc(l.url)}" target="_blank" rel="noopener">보기 ↗</a></div>`).join("")}
+          </div>`;
+      } else {
+        html += `<div class="live-box"><header>번개장터 실시간 검색 · "${esc(j.query)}" <span class="badge ok">성공</span></header><p class="sub">검색된 매물이 없어요. 다른 검색어로 시도해 보세요.</p></div>`;
+      }
+    } else {
+      html += `<div class="live-box"><header>번개장터 실시간 검색 · "${esc(j.query)}" <span class="badge fail">실패</span></header>
+        <p class="notice">${esc(live.message || "실시간 조회에 실패했습니다.")} 아래 공식 도감 실시간 검색 결과와 로컬 시세 DB(2026-12-20 조사), 직접 검색 링크를 대신 보여드려요.</p></div>`;
+    }
+    // 공식 포켓몬코리아 카드 DB 실시간 검색
+    const off = j.official || {};
+    if (off.ok) {
+      html += `<div class="live-box"><header>포켓몬 공식 카드 도감 실시간 검색 · "${esc(j.query)}" <span class="badge ok">${off.count}건</span></header>`;
+      if (off.items && off.items.length) {
+        html += `<div class="official-grid">` + off.items.map(it => `
+          <a class="official-card" href="${esc(it.detail_url)}" target="_blank" rel="noopener">
+            <span class="oimg">${it.img ? `<img src="api/cardimg?u=${encodeURIComponent(it.img)}" alt="${esc(it.name)} ${esc(it.number)}" loading="lazy">` : ""}</span>
+            <span class="otxt"><b>${esc(it.name)} ${esc(it.rarity || "")}</b><small>${esc(it.number)} · ${esc(it.set || "")}</small><small>공식 도감에서 보기 ↗</small></span>
+          </a>`).join("") + `</div>`;
+      } else {
+        html += `<p class="sub">공식 카드 도감에서 일치하는 카드를 찾지 못했어요. 카드 이름을 조금 더 짧게 입력해 보세요.</p>`;
+      }
+      html += `</div>`;
+    } else if (off.message) {
+      html += `<div class="live-box"><header>포켓몬 공식 카드 도감 실시간 검색 <span class="badge fail">실패</span></header><p class="notice">${esc(off.message)}</p></div>`;
+    }
+    // 스니덩 실시간 검색
+    const snk = j.snkrdunk || {};
+    if (snk.ok) {
+      html += `<div class="live-box"><header>스니덩(SNKRDUNK) 실시간 검색 · "${esc(j.query)}" <span class="badge ok">${snk.count}건</span></header>`;
+      if (snk.items && snk.items.length) {
+        html += snk.items.map(it => `<div class="listing"><span class="t">${esc(it.name)}</span><span class="p">${fmtJPY(it.price)} ≈ ${fmtKRW(it.krw)}</span><a href="${esc(it.url)}" target="_blank" rel="noopener">보기 ↗</a></div>`).join("");
+      } else {
+        html += `<p class="sub">스니덩에서 일치하는 상품을 찾지 못했어요.</p>`;
+      }
+      html += `</div>`;
+    }
+    // 플랫폼 검색 링크
+    const links = j.links || {};
+    html += `<div class="live-box"><header>4개 플랫폼에서 직접 검색 <span class="badge ok">바로가기</span></header>
+      <div class="link-row">
+        <a class="btn small" href="${esc(links.bunjang || j.bunjang_search_url || "#")}" target="_blank" rel="noopener">번개장터 검색 ↗</a>
+        <a class="btn small" href="${esc(links.kream || j.kream_search_url || "#")}" target="_blank" rel="noopener">KREAM 검색 ↗</a>
+        <a class="btn small" href="${esc(links.snkrdunk || j.snkrdunk_search_url || "#")}" target="_blank" rel="noopener">스니덩 검색 ↗</a>
+        <a class="btn small" href="${esc(links.mercari || "#")}" target="_blank" rel="noopener">메루카리 검색 ↗</a>
+      </div></div>`;
+    // 로컬 도감 매칭 (한판/일판 최저 + 등급 시세 + 출처 링크)
+    const dex = j.local.dex || [], pool = j.local.pool || [];
+    html += `<div class="live-box"><header>100종 시세 도감 로컬 매칭 <span class="badge ok">${dex.length + pool.length}건</span></header>`;
+    if (!dex.length && !pool.length) {
+      html += `<p class="sub">로컬 시세 도감(100종)에서 일치하는 카드를 찾지 못했어요. 위 공식 도감 검색 결과와 플랫폼 검색 링크를 이용해 보세요.</p>`;
+    } else {
+      if (dex.length) {
+        html += `<div class="sdx-grid">` + dex.map(c => {
+          const kr = krLowest(c), jp = jpLowest(c);
+          const ed = c.grade_edition || "";
+          return `<div class="sdx-card">
+            <button class="sdx-main" type="button" data-open-card="${esc(c.id)}">
+              <b>${esc(c.name)}</b>
+              <small>${esc(c.set)} · <span class="mono">${esc(c.number)}</span> · ${esc(c.rarity)}</small>
+              <span class="sdx-prices">
+                <span class="kr">🇰🇷 한판 최저 <b>${kr ? fmtShort(kr[1]) + "원" : "미확인"}</b>${kr ? `<small>${esc(kr[0])}</small>` : ""}</span>
+                <span class="jp">🇯🇵 일판 최저 <b>${jp ? fmtShort(jp[1]) + "원" : "미확인"}</b>${jp ? `<small>${esc(jp[0])}</small>` : ""}</span>
+              </span>
+              <span class="sdx-grade">
+                <span>PSA10 ${ed === "KR" ? "🇰🇷" : (ed ? "🇯🇵" : "")} <b>${c.psa10_krw == null ? "미확인" : fmtShort(c.psa10_krw) + "원"}</b></span>
+                ${c.brg10_krw != null ? `<span>BRG10 <b>${fmtShort(c.brg10_krw)}원</b></span>` : ""}
+              </span>
+            </button>
+            ${c.grade_url ? `<a class="sdx-src" href="${esc(c.grade_url)}" target="_blank" rel="noopener">${esc(c.grade_source || "등급")} 등급 시세 출처 ↗</a>` : ""}
+          </div>`;
+        }).join("") + `</div>`;
+      }
+      if (pool.length) {
+        html += `<p class="sub" style="margin-top:8px">팩 카드풀(추정 시세): ` + pool.slice(0, 10).map(c => `${esc(c.name)} <span class="mono">${esc(c.rarity)}</span> ${fmtShort(c.est_price_krw)}원`).join(" · ") + `</p>`;
+      }
+    }
+    html += `</div>`;
+    box.innerHTML = html;
+    box.querySelectorAll("[data-open-card]").forEach(b => b.addEventListener("click", () => openCardModal(b.getAttribute("data-open-card"))));
+  }
+  $("searchForm").addEventListener("submit", (e) => { e.preventDefault(); runSearch($("searchInput").value); });
+  $("quickChips").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-q]"); if (!b) return;
+    $("searchInput").value = b.getAttribute("data-q");
+    runSearch(b.getAttribute("data-q"));
+  });
+
+  /* ------------------------------------------------------------ 자판기 레이더 */
+  function renderPlaceFilters(){
+    const places = state.data.places;
+    const regs = state.data.regions || [];
+    let html = `<button class="chip" type="button" data-pf="all" aria-pressed="${state.placeFilter === "all"}">전체 ${places.length}</button>`;
+    regs.forEach(r => {
+      const n = places.filter(p => p.region === r).length;
+      if (n) html += `<button class="chip" type="button" data-pf="${esc(r)}" aria-pressed="${state.placeFilter === r}">${esc(r)} ${n}</button>`;
+    });
+    $("placeFilter").innerHTML = html;
+  }
+  function placeMatches(p, region, type){
+    if (region !== "all" && p.region !== region) return false;
+    if (type && type !== "all" && p.type !== type) return false;
+    return true;
+  }
+  function renderPlaces(){
+    renderPlaceFilters();
+    const wrap = $("placeList");
+    wrap.innerHTML = state.data.places.map(p => `
+      <li>
+        <button class="place-item" type="button" data-place="${esc(p.id)}" aria-pressed="false">
+          <span class="pin" aria-hidden="true">
+            ${p.type === "shop"
+              ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1-5h14l1 5"/><path d="M5 10v9h14v-9"/><path d="M9 19v-5h6v5"/></svg>'
+              : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h3M13 11h3M8 15h3M13 15h3"/></svg>'}
+          </span>
+          <span class="ptxt">
+            <span class="pname">${esc(p.name)} <span class="tbadge ${p.type}">${p.type === "shop" ? "공식 카드샵" : "자판기"}</span></span>
+            <span class="paddr">${esc(p.address || "주소 미확인 (지도 검색으로 확인)")}${p.region ? " · " + esc(p.region) : ""}${(p.lat == null || p.lng == null) ? " · 좌표 없음" : ""}</span>
+          </span>
+        </button>
+      </li>`).join("");
+    wrap.querySelectorAll(".place-item").forEach(b => b.addEventListener("click", () => selectPlaceById(b.getAttribute("data-place"))));
+    applyPlaceFilter(state.placeFilter, true);
+  }
+  function applyPlaceFilter(region, initial){
+    state.placeFilter = region;
+    const type = state.placeType;
+    let shown = 0, firstVisible = null;
+    [...$("placeList").querySelectorAll(".place-item")].forEach(b => {
+      const p = state.data.places.find(x => x.id === b.getAttribute("data-place"));
+      const show = placeMatches(p, region, type);
+      b.closest("li").style.display = show ? "" : "none";
+      if (show) { shown++; if (!firstVisible) firstVisible = p; }
+    });
+    const pc = $("placeCount");
+    if (pc) pc.textContent = `표시 중 ${shown}곳 · ${region === "all" ? "전국" : region}${type === "all" ? "" : (type === "shop" ? " · 공식 카드샵만" : " · 자판기만")}`;
+    if (!initial) {
+      const cur = state.placeId ? state.data.places.find(x => x.id === state.placeId) : null;
+      if ((!cur || !placeMatches(cur, region, type)) && firstVisible) selectPlace(firstVisible, false);
+    }
+  }
+  $("placeFilter").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pf]"); if (!b) return;
+    [...$("placeFilter").querySelectorAll("button")].forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    applyPlaceFilter(b.getAttribute("data-pf"), false);
+  });
+  $("placeType").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pt]"); if (!b) return;
+    state.placeType = b.getAttribute("data-pt");
+    [...$("placeType").querySelectorAll("button")].forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    applyPlaceFilter(state.placeFilter, false);
+  });
+  function selectPlaceById(id){
+    const p = state.data.places.find(x => x.id === id); if (!p) return;
+    selectPlace(p, false);
+  }
+  function mapEmbedUrl(lat, lng){
+    // OpenStreetMap 임베드 지도 (iframe 전용, API 키 불필요)
+    const dLng = 0.004, dLat = 0.003;
+    const bbox = [lng - dLng, lat - dLat, lng + dLng, lat + dLat].map(v => v.toFixed(5)).join("%2C");
+    return "https://www.openstreetmap.org/export/embed.html?bbox=" + bbox + "&layer=mapnik&marker=" + lat.toFixed(5) + "%2C" + lng.toFixed(5);
+  }
+  function selectPlace(p, initial){
+    state.placeId = p.id;
+    [...$("placeList").querySelectorAll(".place-item")].forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-place") === p.id ? "true" : "false"));
+    const hasCoord = p.lat != null && p.lng != null && isFinite(p.lat) && isFinite(p.lng);
+    $("mapName").textContent = p.name;
+    $("mapAddr").textContent = (p.address || "주소 미확인 (지도 검색으로 확인)") + (p.region ? " · " + p.region : "");
+    $("mapNote").textContent = p.type === "shop" ? ("공식 인증 카드샵 · " + (p.brand || "")) : ("포켓몬 카드 게임 공식 자판기" + (p.brand ? " · " + p.brand : ""));
+    const gq = encodeURIComponent(p.name + (p.address ? " " + p.address : ""));
+    $("mapLink").href = hasCoord ? ("https://www.google.com/maps/search/?api=1&query=" + Number(p.lat) + "," + Number(p.lng)) : ("https://www.google.com/maps/search/?api=1&query=" + gq);
+    const frame = $("placeMap"), noCoord = $("mapNoCoord");
+    if (hasCoord) {
+      frame.style.display = ""; if (noCoord) noCoord.style.display = "none";
+      const next = mapEmbedUrl(Number(p.lat), Number(p.lng));
+      if (frame.getAttribute("src") !== next) frame.setAttribute("src", next);
+    } else {
+      frame.style.display = "none";
+      if (noCoord) { noCoord.style.display = "flex"; noCoord.textContent = "이 장소는 좌표가 제공되지 않아 지도를 표시할 수 없어요. 아래 ‘지도 앱으로 열기’로 Google 지도에서 확인하세요."; }
+    }
+    if (!initial) {
+      const info = $("mapInfo"); if (info && info.scrollIntoView && window.matchMedia("(max-width: 879px)").matches) {
+        info.scrollIntoView({behavior:"smooth", block:"start"});
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------ 팩까기 */
+  function packById(id){ return state.data.packs.find(p => p.id === id) || state.data.packs[0]; }
+  function packTheme(pack, el){
+    el.style.setProperty("--pk1", pack.theme);
+    el.style.setProperty("--pk2", pack.theme2);
+    el.style.background = `linear-gradient(160deg, ${pack.theme} 0%, ${pack.theme} 45%, ${pack.theme2} 100%)`;
+  }
+  function packImgHTML(p){
+    return p.image ? `<img class="pkimg" src="${esc(p.image)}" alt="${esc(p.name)} 공식 부스터팩 이미지" loading="eager" decoding="async" draggable="false">` : "";
+  }
+  function renderPackOptions(){
+    const row = $("packRow");
+    const dailyId = state.data.daily_pack_id;
+    const groups = [["classic", "클래식 확장팩"], ["mega", "MEGA 시리즈 확장팩"], ["swsh", "소드&실드 희귀 스페셜 팩"]];
+    row.innerHTML = groups.map(([g, label]) => {
+      const list = state.data.packs.filter(p => (p.series || "classic") === g);
+      if (!list.length) return "";
+      const cards = list.map(p => {
+        const locked = state.mode === "daily" && p.id !== dailyId;
+        const dailyMark = (state.mode === "daily" && p.id === dailyId) ? '<span class="ribbon">오늘의 팩</span>' : "";
+        return `<button class="pack-opt" type="button" data-pack="${esc(p.id)}" aria-pressed="${p.id === state.packId ? "true" : "false"}" ${locked ? "disabled" : ""}>
+          ${dailyMark}
+          ${packImgHTML(p)}
+          <span class="pk-code">${esc(p.code)}</span>
+          <span class="pk-name">${esc(p.name)}</span>
+          <span class="pk-tag">${esc(p.tagline)}</span>
+        </button>`;
+      }).join("");
+      return `<div class="pack-group-title">${esc(label)} <span class="mono">${list.length}종</span></div>${cards}`;
+    }).join("");
+    row.querySelectorAll(".pack-opt").forEach(b => {
+      const p = packById(b.getAttribute("data-pack"));
+      packTheme(p, b);
+      b.addEventListener("click", () => {
+        if (b.disabled) return;
+        state.packId = p.id;
+        lsSet("px_pack", p.id);
+        renderPackOptions(); renderBooster();
+      });
+    });
+  }
+  function renderBooster(){
+    const p = packById(state.packId);
+    $("boosterName").textContent = p.name;
+    $("boosterCode").textContent = p.code + " · 5 CARDS";
+    packTheme(p, $("booster"));
+    const img = $("boosterImg");
+    if (p.image) {
+      img.src = p.image; img.alt = p.name + " 공식 부스터팩"; img.hidden = false;
+      $("booster").classList.add("has-img");
+    } else {
+      img.hidden = true; img.removeAttribute("src");
+      $("booster").classList.remove("has-img");
+    }
+    $("booster").style.display = "";
+    renderProbPanel();
+  }
+  const fmtPct = (p) => (p >= 0.01 ? p.toFixed(2) : p.toFixed(4)) + "%";
+  function packProbList(pack){
+    const byId = {}; state.data.pool.forEach(c => { byId[c.id] = c; });
+    const slots = pack.slots || [];
+    const pool = (pack.pool || []).map(id => byId[id]).filter(Boolean);
+    const cnt = {}; pool.forEach(c => { cnt[c.rarity] = (cnt[c.rarity] || 0) + 1; });
+    const bonus = pack.bonus || null;
+    const bonusPool = bonus && bonus.pool ? bonus.pool.map(id => byId[id]).filter(Boolean) : [];
+    const rate = bonus ? (Number(bonus.rate) || 0) : 0;
+    const lastIdx = slots.length - 1;
+    const rows = pool.map(c => {
+      const n = cnt[c.rarity] || 1; let miss = 1;
+      slots.forEach((sl, si) => {
+        const e = sl.table.find(x => x[0] === c.rarity);
+        if (e) {
+          // 보너스 발생 시 마지막 슬롯은 레전드 카드로 대체되므로 그 확률만큼 줄인다.
+          const eff = (rate > 0 && si === lastIdx) ? (e[1] / n) * (1 - rate) : (e[1] / n);
+          miss *= (1 - eff);
+        }
+      });
+      return { c, pct: (1 - miss) * 100 };
+    }).sort((a, b) => b.pct - a.pct);
+    const bonusRows = bonusPool.map(c => ({ c, pct: rate / bonusPool.length * 100 })).sort((a, b) => b.pct - a.pct);
+    return { rows, bonusRows, bonus, rate, bonusPool };
+  }
+  function renderProbPanel(){
+    const pack = packById(state.packId);
+    const btn = $("probToggle"), panel = $("probPanel");
+    if (!btn || !panel) return;
+    btn.setAttribute("aria-expanded", state.probOpen ? "true" : "false");
+    btn.textContent = (state.probOpen ? "확률표 닫기" : "출현 카드 & 확률표 보기") + " · " + pack.name;
+    panel.hidden = !state.probOpen;
+    if (!state.probOpen) return;
+    if (!pack.slots) { panel.innerHTML = '<p class="pnote">' + (state.catalogError ? "서버에 연결하지 못해 팩 확률표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요." : "확률표를 불러오는 중…") + '</p>'; return; }
+    const pl = packProbList(pack);
+    const rows = pl.rows.map(x => {
+      const r = x.c.rarity;
+      const cls = (r === "SAR" || r === "UR" || r === "MIR" || r === "MUR" || r === "SA" || r === "FUR" || r === "30th") ? "rare" : ((r === "SR" || r === "AR" || r === "MA" || r === "HR") ? "mid" : "");
+      return `<div class="prob-row ${cls}"><span class="pill">${esc(r)}</span><span class="pnm">${esc(x.c.name)}</span><span class="pno">${esc(x.c.number)}</span><span class="pct">${fmtPct(x.pct)}</span></div>`;
+    }).join("");
+    let bonusHtml = "";
+    if (pl.bonus && pl.bonusPool.length) {
+      const bRows = pl.bonusRows.map(x => `<div class="prob-row rare"><span class="pill">${esc(x.c.rarity)}</span><span class="pnm">${esc(x.c.name)}</span><span class="pno">${esc(x.c.number)}</span><span class="pct">${fmtPct(x.pct)}</span></div>`).join("");
+      bonusHtml = `<div class="prob-bonus"><h5>🎁 ${esc(pl.bonus.label || "LEGEND BONUS")} — 1팩당 ${fmtPct(pl.rate * 100)} (카드별 ${fmtPct(pl.bonusRows.length ? pl.bonusRows[0].pct : 0)})</h5>
+        <p class="pnote">${fmtPct(pl.rate * 100)} 확률로 슬롯 5가 이 소드&amp;실드 레전드 카드로 대체됩니다. 위 표의 일반 카드 확률은 이 대체 확률을 반영해 계산했어요. (전용 스페셜 팩에서는 훨씬 높은 확률로 만날 수 있어요!)</p>${bRows}</div>`;
+    }
+    panel.innerHTML = `<h4>${esc(pack.name)} — 카드별 출현 확률 (1팩 5장 기준)</h4>
+      <p class="pnote">각 카드가 1팩(5장)에서 최소 1장 나올 확률입니다. 실제 슬롯 추첨 확률표(서버와 동일)로 계산했어요. 희귀 카드(SAR·UR·MIR·MUR·SA)는 금색, SR·AR·MA·HR은 초록색으로 강조했어요. 일반(C·U·R) 카드는 여러 슬롯에 걸쳐 거의 매 팩 나오므로 99%대로 표시될 수 있어요.</p>${rows}${bonusHtml}`;
+  }
+  $("probToggle").addEventListener("click", () => { state.probOpen = !state.probOpen; renderProbPanel(); });
+  function dailyLimitToday(){
+    if (state.collection && typeof state.collection.today_daily_limit === "number") return state.collection.today_daily_limit;
+    return (state.data && state.data.daily_pack_limit) || 3;
+  }
+  function dailyCountToday(){
+    const today = state.data.server_date;
+    if (state.collection && state.collection.today === today && typeof state.collection.today_daily_count === "number") {
+      return state.collection.today_daily_count;
+    }
+    const saved = lsGet("px_lastDaily", "");
+    if (saved.indexOf(today + "|") === 0) {
+      const n = parseInt(saved.split("|")[1], 10);
+      return isFinite(n) && n > 0 ? n : 1;
+    }
+    return 0;
+  }
+  function dailyOpenedToday(){
+    const today = state.data.server_date;
+    if (state.collection && state.collection.today === today && typeof state.collection.today_daily_opened === "boolean") {
+      return state.collection.today_daily_opened;
+    }
+    return dailyCountToday() >= dailyLimitToday();
+  }
+  function updateDailyStatus(){
+    const today = state.data.server_date;
+    const cnt = dailyCountToday();
+    const lim = dailyLimitToday();
+    const rem = Math.max(0, lim - cnt);
+    const opened = cnt >= lim;
+    const p = packById(state.data.daily_pack_id);
+    $("dailyStatus").textContent = opened
+      ? `오늘(${today}) 정식 팩 ${cnt}/${lim}회 완료! 내일 또 열 수 있어요 · ${p.name}`
+      : `오늘(${today}) ${cnt}/${lim}회 열었어요 (남은 ${rem}회) · 오늘의 팩: ${p.name}`;
+    if (state.mode === "daily") {
+      $("stageHint").textContent = $("packStage").querySelector(".reveal-row")
+        ? "카드를 한 장씩 탭해서 뒤집어 확인하세요!"
+        : (opened
+          ? `오늘의 정식 팩 ${lim}회를 모두 열었어요. 연습 시뮬레이터로 계속 즐겨 보세요!`
+          : `오늘의 정식 팩 「${p.name}」 (${cnt}/${lim}회) — 아래 카드팩을 탭하면 열려요!`);
+    } else {
+      $("stageHint").textContent = $("packStage").querySelector(".reveal-row")
+        ? "카드를 한 장씩 탭해서 뒤집어 확인하세요!"
+        : `연습 시뮬레이터 · 「${p.name}」 — 아래 카드팩을 탭! (도감 기록에는 저장되지 않아요)`;
+    }
+  }
+  function applyMode(mode, silent){
+    state.mode = mode;
+    $("modeDaily").setAttribute("aria-pressed", mode === "daily" ? "true" : "false");
+    $("modePractice").setAttribute("aria-pressed", mode === "practice" ? "true" : "false");
+    if (mode === "daily") state.packId = state.data.daily_pack_id;
+    renderPackOptions(); renderBooster(); updateDailyStatus();
+    if (!silent) resetStage();
+  }
+  $("modeDaily").addEventListener("click", () => { lsSet("px_mode","daily"); applyMode("daily"); });
+  $("modePractice").addEventListener("click", () => { lsSet("px_mode","practice"); applyMode("practice"); });
+
+  function resetStage(){
+    state.lastDraw = null;
+    $("booster").classList.remove("tearing");
+    $("booster").style.display = "";
+    $("booster").disabled = false;
+    const stage = $("packStage");
+    [...stage.querySelectorAll(".reveal-row, .stage-msg, .stage-actions")].forEach(el => el.remove());
+    updateDailyStatus();
+  }
+
+  async function tearPack(){
+    if (state.busy) return;
+    if (state.mode === "daily" && dailyOpenedToday()) {
+      toast(`오늘의 정식 팩 ${dailyLimitToday()}회를 모두 열었어요! 연습 시뮬레이터를 이용해 보세요.`);
+      return;
+    }
+    state.busy = true;
+    const pack = packById(state.packId);
+    const b = $("booster");
+    b.disabled = true;
+    b.classList.add("tearing");
+    await new Promise(r => setTimeout(r, 420));
+    try {
+      const r = await fetch("api/open-pack", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({pack_id: pack.id, mode: state.mode})
+      });
+      const j = await r.json();
+      if (!r.ok || !j.ok) {
+        b.classList.remove("tearing"); b.disabled = false;
+        if (j && j.code === "already_opened") {
+          if (j.collection) { state.collection = j.collection; state.collectionError = false; renderBook(); updateDailyStatus(); }
+          toast(j.message || "오늘의 정식 팩은 이미 열었어요!");
+        } else {
+          toast((j && j.message) || "팩을 열 수 없어요.");
+        }
+        state.busy = false;
+        return;
+      }
+      if (j.mode === "daily") {
+        const nextCnt = (j.collection && typeof j.collection.today_daily_count === "number")
+          ? j.collection.today_daily_count
+          : (dailyCountToday() + 1);
+        lsSet("px_lastDaily", j.date + "|" + nextCnt);
+        // 뽑은 카드를 카드별 키(px_owned_<id>)에 한 장씩 영구 저장 (localStorage)
+        j.cards.forEach(c => {
+          const k = "px_owned_" + c.id;
+          const cur = parseInt(lsGet(k, "0"), 10) || 0;
+          lsSet(k, String(cur + 1));
+        });
+      } else {
+        const pc = parseInt(lsGet("px_practice_opens", "0"), 10) || 0;
+        lsSet("px_practice_opens", String(pc + 1));
+      }
+      lsSet("px_last_open", j.date + "|" + j.pack_id + "|" + j.mode);
+      if (j.collection) { state.collection = j.collection; state.collectionError = false; }
+      state.lastDraw = j;
+      showReveal(j, pack);
+      renderBook(); updateDailyStatus();
+    } catch(e) {
+      b.classList.remove("tearing"); b.disabled = false;
+      toast("서버에 연결하지 못해 팩을 열지 못했어요. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      state.busy = false;
+    }
+  }
+  function showReveal(j, pack){
+    const stage = $("packStage");
+    $("booster").style.display = "none";
+    [...stage.querySelectorAll(".reveal-row, .stage-msg, .stage-actions")].forEach(el => el.remove());
+    const row = document.createElement("div");
+    row.className = "reveal-row";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "뽑은 카드 5장 — 한 장씩 탭해서 뒤집어 확인하세요");
+    j.cards.forEach((c, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "reveal-card";
+      btn.setAttribute("aria-label", (idx + 1) + "번째 카드 뒤집기");
+      btn.innerHTML = `
+        <span class="rbadge">${esc(c.rarity)}</span>
+        ${c.is_new ? '<span class="newb">NEW</span>' : ""}
+        <span class="inner">
+          <span class="face back"></span>
+          <span class="face front">
+            ${poolImgHTML(c, "", true)}
+            <span class="card-meta">
+              <span class="nm">${esc(c.name)}</span>
+              <span class="pr">${fmtShort(c.est_price_krw)}원</span>
+            </span>
+          </span>
+        </span>`;
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("flipped")) return;
+        btn.classList.add("flipped");
+        btn.setAttribute("aria-label", c.name + " 공개됨");
+        const flipped = row.querySelectorAll(".reveal-card.flipped").length;
+        const counter = stage.querySelector(".reveal-count");
+        if (counter) counter.textContent = `${flipped} / 5 공개`;
+        if (flipped === 5) finishReveal(j, pack, stage, row);
+      });
+      row.appendChild(btn);
+    });
+    const counter = document.createElement("p");
+    counter.className = "stage-hint reveal-count mono";
+    counter.textContent = "0 / 5 공개 · 카드를 한 장씩 탭!";
+    stage.appendChild(counter);
+    stage.appendChild(row);
+    const skip = document.createElement("div");
+    skip.className = "stage-actions";
+    skip.innerHTML = `<button class="btn small ghost" type="button" id="flipAllBtn">5장 한번에 공개</button>`;
+    stage.appendChild(skip);
+    skip.querySelector("#flipAllBtn").addEventListener("click", () => {
+      row.querySelectorAll(".reveal-card:not(.flipped)").forEach(x => x.click());
+    });
+  }
+  function finishReveal(j, pack, stage, row){
+    const total = j.cards.reduce((s,c) => s + c.est_price_krw, 0);
+    const newCount = j.cards.filter(c => c.is_new).length;
+    const best = j.cards.slice().sort((a,b) => b.est_price_krw - a.est_price_krw)[0];
+    const msg = document.createElement("div");
+    msg.className = "stage-msg";
+    msg.innerHTML = j.mode === "daily"
+      ? `<b>${esc(pack.name)}</b> 5장 확인 완료! 추정 총액 <b>${fmtKRW(total)}</b> · 신규 도감 등록 <b>${newCount}장</b><br>가장 비싼 카드: <b>${esc(best.name)} (${esc(best.rarity)})</b> ${fmtKRW(best.est_price_krw)} — 내 도감에 영구 저장됐어요.`
+      : `<b>${esc(pack.name)}</b> 연습 5장 확인 완료! 추정 총액 <b>${fmtKRW(total)}</b> · 최고 카드 <b>${esc(best.name)} (${esc(best.rarity)})</b><br>연습 모드라 도감 기록에는 저장되지 않았어요.`;
+    const acts = document.createElement("div");
+    acts.className = "stage-actions";
+    const remDaily = Math.max(0, dailyLimitToday() - dailyCountToday());
+    const againLabel = (j.mode === "daily")
+      ? (remDaily > 0 ? `정식 팩 한 번 더 (${remDaily}회 남음)` : "연습으로 한 번 더")
+      : "한 번 더 열기";
+    acts.innerHTML = `
+      <button class="btn primary" type="button" id="againBtn">${againLabel}</button>
+      <button class="btn warn" type="button" id="goBookBtn">내 도감 보기</button>
+    `;
+    stage.appendChild(msg);
+    stage.appendChild(acts);
+    acts.querySelector("#againBtn").addEventListener("click", () => {
+      if (j.mode === "daily" && dailyOpenedToday()) { lsSet("px_mode","practice"); applyMode("practice"); }
+      resetStage();
+    });
+    acts.querySelector("#goBookBtn").addEventListener("click", () => { lsSet("px_sub","book"); applySub("book"); window.scrollTo({top:0, behavior:"smooth"}); });
+  }
+  $("booster").addEventListener("click", tearPack);
+
+  /* ------------------------------------------------------------ 내 도감 */
+  function renderBook(){
+    const pool = state.data.pool;
+    const col = state.collection;
+    const poolTotal = state.data.pool_total || pool.length;
+    const bt = $("bookTitle");
+    if (bt) bt.textContent = "도감 카드 (" + poolTotal + "종)";
+    if (!col) {
+      $("statUnique").innerHTML = `0 <small>/ ${poolTotal}</small>`;
+      $("statValue").textContent = "0원";
+      $("statQty").innerHTML = `0<small>장</small>`;
+      $("statPractice").innerHTML = `0<small>회</small>`;
+      $("bookFill").style.width = "0%";
+      $("bookPctLbl").textContent = "0%";
+      $("bookToday").textContent = state.collectionError ? "도감 기록은 서버에 연결되면 불러올 수 있어요" : "오늘의 정식 팩: -";
+      $("bookHistory").innerHTML = "";
+      $("collectionGrid").innerHTML = pool.map(c => `
+        <div class="col-card locked">
+          <div class="cimg">${poolImgHTML(c, "", true)}</div>
+          <div class="cname">??? <span class="mono" style="color:var(--dim)">${esc(c.rarity)}</span></div>
+          <div class="cmeta"><span>${esc(c.number)}</span><span>${fmtShort(c.est_price_krw)}원</span></div>
+        </div>`).join("");
+      return;
+    }
+    const ownedMap = {};
+    (col.owned || []).forEach(o => { ownedMap[o.id] = o; });
+    const pct = poolTotal ? Math.round(col.unique_count / poolTotal * 100) : 0;
+    $("statUnique").innerHTML = `${col.unique_count} <small>/ ${poolTotal}</small>`;
+    $("statValue").textContent = fmtKRW(col.total_value_krw);
+    $("statQty").innerHTML = `${col.total_qty}<small>장</small>`;
+    $("statPractice").innerHTML = `${col.practice_count}<small>회</small>`;
+    $("bookFill").style.width = pct + "%";
+    $("bookPctLbl").textContent = `수집률 ${pct}% (${col.unique_count} / ${poolTotal})`;
+    const dCnt = typeof col.today_daily_count === "number" ? col.today_daily_count : (col.today_daily_opened ? dailyLimitToday() : 0);
+    const dLim = typeof col.today_daily_limit === "number" ? col.today_daily_limit : dailyLimitToday();
+    $("bookToday").textContent = col.today_daily_opened
+      ? `오늘의 정식 팩: ${dCnt}/${dLim}회 완료`
+      : `오늘의 정식 팩: ${dCnt}/${dLim}회 (${Math.max(0, dLim - dCnt)}회 남음)`;
+    $("bookSub").textContent = state.collectionError
+      ? "서버 기록에 연결하지 못해 이 기기에 저장된 기록(localStorage)을 보여줘요. 잠시 후 새로고침하면 전체 기록을 다시 불러와요."
+      : "뽑은 카드는 여기에 차곡차곡 쌓여요. 카드 1장을 누르면 상세 정보를 볼 수 있어요.";
+    const hist = col.history || [];
+    $("bookHistory").innerHTML = hist.length
+      ? hist.map(h => `<div class="hrow"><b>${h.mode === "daily" ? "정식 팩" : "연습"}</b> <span>${esc(packById(h.pack_id).name)}</span><span class="mono">${esc(h.date)}</span></div>`).join("")
+      : "";
+    $("collectionGrid").innerHTML = (() => {
+      let list = pool.slice();
+      if (state.bookFilter === "owned") list = list.filter(c => !!ownedMap[c.id]);
+      else if (state.bookFilter === "locked") list = list.filter(c => !ownedMap[c.id]);
+      else if (state.bookFilter === "value") list.sort((a,b) => (b.est_price_krw || 0) - (a.est_price_krw || 0));
+      if (!list.length) return '<p class="sub" style="grid-column:1/-1;padding:12px 0">해당 조건에 맞는 카드가 없어요.</p>';
+      return list.map(c => {
+      const o = ownedMap[c.id];
+      if (o) {
+        return `<button class="col-card owned" type="button" data-owned="${esc(c.id)}">
+          <span class="qty">×${o.qty}</span>
+          <div class="cimg">${poolImgHTML(c, "", true)}</div>
+          <div class="cname">${esc(c.name)}</div>
+          <div class="cmeta"><span>${esc(c.rarity)}</span><span>${fmtShort(c.est_price_krw)}원</span></div>
+        </button>`;
+      }
+      return `<div class="col-card locked">
+        <span class="lock">미보유</span>
+        <div class="cimg">${poolImgHTML(c, "", true)}</div>
+        <div class="cname">??? <span class="mono" style="color:var(--dim)">${esc(c.rarity)}</span></div>
+        <div class="cmeta"><span>${esc(c.number)}</span><span>${fmtShort(c.est_price_krw)}원</span></div>
+      </div>`;
+      }).join("");
+    })();
+    $("collectionGrid").querySelectorAll("[data-owned]").forEach(b => b.addEventListener("click", () => openOwnedModal(b.getAttribute("data-owned"))));
+  }
+  if ($("bookFilter")) {
+    $("bookFilter").querySelectorAll("[data-bf]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.bookFilter = btn.getAttribute("data-bf");
+        $("bookFilter").querySelectorAll("[data-bf]").forEach(x => x.setAttribute("aria-pressed", x === btn ? "true" : "false"));
+        renderBook();
+      });
+    });
+  }
+  function openOwnedModal(id){
+    const c = state.data.pool.find(x => x.id === id); if (!c || !state.collection) return;
+    const o = (state.collection.owned || []).find(x => x.id === id); if (!o) return;
+    $("modalSheet").innerHTML = `
+      <button class="sheet-close" type="button" id="modalClose" aria-label="닫기">✕</button>
+      <div class="card-detail-top">
+        <div class="pic">${poolImgHTML(c)}</div>
+        <div class="meta">
+          <h3 id="modalTitle">${esc(c.name)} <span class="mono" style="font-size:13px;color:var(--muted)">${esc(c.number)}</span></h3>
+          <div class="badges">
+            <span class="pill" style="color:#fff">${esc(c.rarity)}</span>
+            <span class="pill" style="color:var(--amber)">추정 시세 ${fmtKRW(c.est_price_krw)}</span>
+            <span class="pill" style="color:var(--lime)">보유 ×${o.qty}</span>
+          </div>
+          <p class="sub">획득일: ${esc((o.first_at || "").slice(0,10))}<br>마지막 획득: ${esc((o.last_at || "").replace("T"," ").slice(0,16))}<br>보유분 추정 가치: <b>${fmtKRW(o.value_krw)}</b></p>
+          <p class="fine">추정 시세는 SNKRDUNK 최저 호가(JPY 환산)와 레어도별 기준가로 계산한 참고값이에요.</p>
+        </div>
+      </div>`;
+    $("cardModal").classList.add("open");
+    $("modalClose").addEventListener("click", closeModal);
+  }
+
+  /* ------------------------------------------------------------ BGM 랜덤 셔플 & 반복 재생 */
+  (function initBgm(){
+    const TRACKS = [
+      { id: "QnlCPBcWV24", title: "시험기간 포켓몬 브금 (Study & Relax)", src: "assets/bgm_1.m4a" },
+      { id: "Xnba3bmX9hE", title: "주인장 최애 포켓몬 브금 (Favorites)", src: "assets/bgm_2.m4a" },
+      { id: "-UGaNmvjWCM", title: "차분·신나는 포켓몬 OST 믹스", src: "assets/bgm_3.m4a" },
+    ];
+    const audio = $("bgmAudio");
+    const btnToggle = $("bgmToggle");
+    const btnNext = $("bgmNext");
+    const btnMute = $("bgmMute");
+    const elTitle = $("bgmTitle");
+    const elState = $("bgmState");
+    if (!audio || !btnToggle) return;
+
+    let order = [];
+    let idx = 0;
+    let userPaused = false;
+    let started = false;
+
+    function shuffleOrder(avoidId){
+      const arr = TRACKS.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      }
+      if (avoidId && arr.length > 1 && arr[0].id === avoidId) {
+        const swap = arr[0]; arr[0] = arr[1]; arr[1] = swap;
+      }
+      return arr;
+    }
+
+    function updateUi(){
+      const cur = order[idx];
+      const playing = !audio.paused && !audio.ended;
+      btnToggle.textContent = playing ? "⏸ 일시정지" : "▶ 재생";
+      btnToggle.classList.toggle("playing", playing);
+      btnMute.textContent = audio.muted ? "🔇" : "🔊";
+      if (cur) {
+        elTitle.textContent = cur.title;
+        elState.textContent = playing
+          ? `랜덤 반복 (${idx + 1}/${order.length})`
+          : (started ? `일시정지 (${idx + 1}/${order.length})` : "랜덤 반복 대기");
+      }
+    }
+
+    function loadTrack(pos){
+      if (!order.length) order = shuffleOrder();
+      idx = pos;
+      const cur = order[idx];
+      audio.src = cur.src;
+      audio.volume = 0.55;
+      updateUi();
+    }
+
+    function playCurrent(){
+      if (!order.length) { order = shuffleOrder(); loadTrack(0); }
+      if (!audio.src) loadTrack(idx);
+      started = true;
+      userPaused = false;
+      const p = audio.play();
+      if (p && p.then) p.then(updateUi).catch(() => { updateUi(); });
+      else updateUi();
+    }
+
+    function nextTrack(fromEnded){
+      const prevId = order[idx] ? order[idx].id : null;
+      if (idx + 1 < order.length) {
+        loadTrack(idx + 1);
+      } else {
+        order = shuffleOrder(prevId);
+        loadTrack(0);
+      }
+      if (fromEnded || !audio.paused) playCurrent();
+      else updateUi();
+    }
+
+    order = shuffleOrder();
+    loadTrack(0);
+
+    audio.addEventListener("ended", () => nextTrack(true));
+    audio.addEventListener("play", updateUi);
+    audio.addEventListener("pause", updateUi);
+
+    btnToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (audio.paused) { playCurrent(); }
+      else { userPaused = true; audio.pause(); updateUi(); }
+    });
+    btnNext.addEventListener("click", (e) => {
+      e.stopPropagation();
+      started = true;
+      userPaused = false;
+      nextTrack(true);
+    });
+    btnMute.addEventListener("click", (e) => {
+      e.stopPropagation();
+      audio.muted = !audio.muted;
+      updateUi();
+    });
+
+    // 모바일 WebView 첫 터치 시 자동 재생 시작 (사용자가 직접 멈추지 않았을 때)
+    const autoKick = () => {
+      if (!started && !userPaused && audio.paused) {
+        playCurrent();
+      }
+    };
+    document.addEventListener("pointerdown", autoKick, { once: true, passive: true });
+  })();
+
+  /* ------------------------------------------------------------ 화면 복귀 시 최신화 */
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && state.data) {
+      loadCollection();
+    }
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>

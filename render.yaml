@@ -1,0 +1,33 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# GitHub 저장소 루트에 이 파일이 있으면 Render 대시보드의 [New] → [Blueprint] 로 한 번에 배포됩니다.
+# 대시보드에서 수동으로 Web Service 를 만들어도 아래 build/start 명령과 환경변수를 그대로 쓰면 됩니다.
+services:
+  - type: web
+    name: pokedex-web
+    runtime: python
+    region: singapore          # 한국에서 가장 가까운 리전 (oregon | ohio | virginia | frankfurt | singapore)
+    plan: free                 # 무료 플랜: 15분 유휴 시 절전, 재시작/재배포 때 로컬 파일(DB) 초기화
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      - key: DATA_DIR
+        # 무료 플랜: 저장소 폴더 안(쓰기 가능하지만 휘발성 — 절전/재배포 시 pokedex.db 초기화)
+        value: /opt/render/project/src/data
+      # HTTPS 배포에서는 브라우저가 그대로 쿠키를 보내므로 보통 필요 없음.
+      # 쿠키에 Secure 속성을 항상 강제하고 싶으면 아래 주석을 해제하세요.
+      # - key: COOKIE_SECURE
+      #   value: "1"
+
+    # ── 도감 기록(내 도감·일일 팩 횟수)을 영구 보관하려면 (유료 플랜 필요) ──────────────
+    # Render 무료 웹 서비스는 Persistent Disk 를 붙일 수 없습니다.
+    # 1) plan 을 starter 등 유료 플랜으로 변경 (2026-12 기준 Starter $7/월)
+    # 2) 아래 disk 블록 주석 해제
+    # 3) DATA_DIR 값을 /var/data 로 변경
+    # disk:
+    #   name: pokedex-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

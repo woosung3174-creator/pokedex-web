@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+
+# 로컬 SQLite 데이터 (방문자 도감 기록)
+*.db
+*.db-journal
+*.sqlite3
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
